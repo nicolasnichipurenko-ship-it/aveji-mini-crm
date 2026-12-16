@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bravo-design-crm-v4';
+const CACHE_NAME = 'bravo-design-crm-v5';
 const ASSETS = [
   './',
   './index.html',
