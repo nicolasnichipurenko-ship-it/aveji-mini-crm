@@ -1762,7 +1762,8 @@
     }
 
     // Private Password Protection (SHA-256)
-    const DEFAULT_PASS_PLAIN = 'bravo2026';
+    const DEFAULT_PASS_PLAIN = '281170';
+    const PASS_STORAGE_KEY = 'bravo_crm_pass_hash_v2';
 
     async function hashPassword(str) {
       if (window.crypto && window.crypto.subtle) {
@@ -1781,10 +1782,10 @@
     }
 
     async function getStoredPassHash() {
-      let saved = localStorage.getItem('bravo_crm_pass_hash');
+      let saved = localStorage.getItem(PASS_STORAGE_KEY);
       if (!saved) {
         saved = await hashPassword(DEFAULT_PASS_PLAIN);
-        localStorage.setItem('bravo_crm_pass_hash', saved);
+        localStorage.setItem(PASS_STORAGE_KEY, saved);
       }
       return saved;
     }
@@ -1875,7 +1876,7 @@
       }
 
       const newHash = await hashPassword(newPass);
-      localStorage.setItem('bravo_crm_pass_hash', newHash);
+      localStorage.setItem(PASS_STORAGE_KEY, newHash);
       msgEl.textContent = 'პაროლი წარმატებით შეიცვალა!';
       msgEl.className = 'text-xs font-bold text-emerald-600';
       msgEl.classList.remove('hidden');
