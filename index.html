@@ -612,46 +612,43 @@
             <span id="modalExpensesCount" class="text-[11px] font-bold text-slate-500">0 ხარჯი</span>
           </div>
 
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+          <div class="bg-slate-50 p-2.5 sm:p-3 rounded-xl border border-slate-200 space-y-2 overflow-hidden">
             <!-- Quick Expense Preset Chips -->
             <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="setExpensePreset('მასალა')" class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700 transition-colors">+ მასალა</button>
+              <button type="button" onclick="setExpensePreset('მასალა, დაჭრა, წიბო')" class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700 transition-colors">+ მასალა, დაჭრა, წიბო</button>
               <button type="button" onclick="setExpensePreset('ფურნიტურა')" class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700 transition-colors">+ ფურნიტურა</button>
-              <button type="button" onclick="setExpensePreset('დაჭრა / დაწიბოვება')" class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700 transition-colors">+ დაჭრა/წიბო</button>
               <button type="button" onclick="setExpensePreset('ხელობა')" class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700 transition-colors">+ ხელობა</button>
               <button type="button" onclick="setExpensePreset('ტრანსპორტი')" class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700 transition-colors">+ ტრანსპორტი</button>
             </div>
 
-            <!-- Quick Add Expense Row -->
-            <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
-              <input type="text" id="newExpenseDesc" onkeydown="handleExpenseKeydown(event)" placeholder="აღწერა (მაგ. მასალა, ფურნიტურა, დაჭრა...)" class="flex-1 px-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-              <div class="flex gap-2">
-                <input type="number" inputmode="decimal" id="newExpenseAmount" min="0" step="0.01" onkeydown="handleExpenseKeydown(event)" placeholder="ფასი (₾)" class="flex-1 sm:w-28 px-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
-                <button type="button" onclick="addExpenseRow()" class="px-3 py-2 sm:py-1.5 bg-wood-900 hover:bg-wood-800 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1 shrink-0 transition-colors">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  დამატება
-                </button>
-              </div>
+            <!-- Compact 1-Row Quick Add Expense -->
+            <div class="flex items-center gap-1.5 w-full">
+              <input type="text" id="newExpenseDesc" onkeydown="handleExpenseKeydown(event)" placeholder="აღწერა..." class="min-w-0 flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+              <input type="number" inputmode="decimal" id="newExpenseAmount" min="0" step="0.01" onkeydown="handleExpenseKeydown(event)" placeholder="₾" class="w-20 sm:w-24 shrink-0 px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 text-right focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+              <button type="button" onclick="addExpenseRow()" title="დამატება" class="px-2.5 py-1.5 bg-wood-900 hover:bg-wood-800 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1 shrink-0 transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span class="hidden sm:inline">დამატება</span>
+              </button>
             </div>
 
-            <!-- Expenses List -->
-            <div id="modalExpensesList" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll">
+            <!-- Expenses List (Zero Horizontal Overflow) -->
+            <div id="modalExpensesList" class="space-y-1 max-h-36 overflow-y-auto overflow-x-hidden custom-scroll">
               <!-- Expense items rendered by JS -->
             </div>
 
-            <!-- Live Profit Summary -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2.5 border-t border-slate-200 text-xs">
-              <div class="bg-white px-2.5 py-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-slate-500 font-semibold">ჯამური ხარჯი:</span>
-                <span id="modalTotalExpenses" class="text-sm font-black text-orange-600">0 ₾</span>
+            <!-- Compact 3-Column Profit Summary -->
+            <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200 text-center">
+              <div class="bg-white px-1.5 py-1.5 rounded-lg border border-slate-200">
+                <span class="block text-[9px] text-slate-500 font-semibold leading-tight">ხარჯი</span>
+                <span id="modalTotalExpenses" class="text-xs sm:text-sm font-black text-orange-600">0 ₾</span>
               </div>
-              <div class="bg-white px-2.5 py-2 rounded-lg border border-slate-200">
-                <span class="block text-[10px] text-slate-500 font-semibold">გადახდილიდან მოგება:</span>
-                <span id="modalPaidProfit" class="text-sm font-black text-emerald-600">0 ₾</span>
+              <div class="bg-white px-1.5 py-1.5 rounded-lg border border-slate-200">
+                <span class="block text-[9px] text-slate-500 font-semibold leading-tight">გადახდ. მოგება</span>
+                <span id="modalPaidProfit" class="text-xs sm:text-sm font-black text-emerald-600">0 ₾</span>
               </div>
-              <div class="bg-emerald-50 px-2.5 py-2 rounded-lg border border-emerald-200">
-                <span class="block text-[10px] text-emerald-700 font-semibold">სრული მოგება (ფასიდან):</span>
-                <span id="modalFullProfit" class="text-sm font-black text-emerald-700">0 ₾</span>
+              <div class="bg-emerald-50 px-1.5 py-1.5 rounded-lg border border-emerald-200">
+                <span class="block text-[9px] text-emerald-700 font-semibold leading-tight">სრული მოგება</span>
+                <span id="modalFullProfit" class="text-xs sm:text-sm font-black text-emerald-700">0 ₾</span>
               </div>
             </div>
           </div>
@@ -1746,14 +1743,14 @@
       listEl.innerHTML = '';
       modalExpenses.forEach(item => {
         const row = document.createElement('div');
-        row.className = "flex items-center gap-2 bg-white p-1.5 rounded-lg border border-slate-200";
+        row.className = "flex items-center gap-1.5 bg-white px-2 py-1 rounded-lg border border-slate-200 w-full";
         row.innerHTML = `
-          <input type="text" value="${(item.description || '').replace(/"/g, '&quot;')}" oninput="updateExpenseItem(${item.id}, 'description', this.value)" class="flex-1 px-2 py-1 text-xs text-slate-700 bg-transparent border-b border-transparent focus:border-amber-400 focus:outline-none">
-          <div class="flex items-center gap-1">
-            <input type="number" min="0" step="0.01" value="${item.amount}" oninput="updateExpenseItem(${item.id}, 'amount', this.value)" class="w-24 px-2 py-1 text-xs font-bold text-orange-600 text-right bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-amber-500">
-            <span class="text-xs font-bold text-slate-500">₾</span>
+          <input type="text" value="${(item.description || '').replace(/"/g, '&quot;')}" oninput="updateExpenseItem(${item.id}, 'description', this.value)" class="min-w-0 flex-1 px-1 py-0.5 text-xs text-slate-700 bg-transparent border-b border-transparent focus:border-amber-400 focus:outline-none">
+          <div class="flex items-center gap-0.5 shrink-0">
+            <input type="number" inputmode="decimal" min="0" step="0.01" value="${item.amount}" oninput="updateExpenseItem(${item.id}, 'amount', this.value)" class="w-16 sm:w-20 px-1.5 py-0.5 text-xs font-bold text-orange-600 text-right bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-amber-500">
+            <span class="text-[11px] font-bold text-slate-500">₾</span>
           </div>
-          <button type="button" onclick="removeExpenseRow(${item.id})" title="წაშლა" class="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors">
+          <button type="button" onclick="removeExpenseRow(${item.id})" title="წაშლა" class="p-1 text-slate-400 hover:text-rose-600 rounded shrink-0 transition-colors">
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           </button>
         `;
