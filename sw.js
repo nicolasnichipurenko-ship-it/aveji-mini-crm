@@ -1,8 +1,9 @@
-const CACHE_NAME = 'furniture-crm-v3';
+const CACHE_NAME = 'bravo-design-crm-v4';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './logo.jpg',
   './icon-192.png',
   './icon-512.png'
 ];

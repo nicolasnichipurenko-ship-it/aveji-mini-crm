@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#17100b">
+  <meta name="theme-color" content="#543d2b">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="ავეჯი CRM">
+  <meta name="apple-mobile-web-app-title" content="Bravo Design">
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="icon" type="image/png" href="./icon-192.png">
-  <title>ავეჯის წარმოება — Mini CRM</title>
+  <title>Bravo Design — ავეჯის წარმოება CRM</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons CDN -->
@@ -88,6 +88,43 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
 
+  <!-- PRIVATE PASSWORD LOCK SCREEN -->
+  <div id="lockScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-wood-950 via-wood-900 to-wood-800 flex items-center justify-center p-4">
+    <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-amber-500/30 w-full max-w-sm p-6 sm:p-7 text-center">
+      <div class="w-24 h-24 mx-auto rounded-2xl overflow-hidden shadow-lg border-2 border-amber-500/50 mb-4 bg-wood-900">
+        <img src="./logo.jpg" alt="Bravo Design" class="w-full h-full object-cover">
+      </div>
+      <h2 class="text-xl font-black text-wood-950 tracking-tight">Bravo Design</h2>
+      <p class="text-xs text-slate-500 mt-1">პირადი საწარმოო ბაზა • შეიყვანეთ პაროლი შესასვლელად</p>
+
+      <form onsubmit="unlockApp(event)" class="mt-5 space-y-3 text-left">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">პაროლი</label>
+          <div class="relative">
+            <input type="password" id="lockPasswordInput" required autofocus placeholder="შეიყვანეთ პაროლი..." class="w-full pl-3.5 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">
+            <button type="button" onclick="togglePasswordVisibility('lockPasswordInput')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <p id="lockErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5 flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+            პაროლი არასწორია! სცადეთ თავიდან.
+          </p>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+          <input type="checkbox" id="rememberDeviceCheck" checked class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+          <span>დამიმახსოვრე ამ მოწყობილობაზე</span>
+        </label>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-wood-950 font-black py-2.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm">
+          <i data-lucide="lock-open" class="w-4 h-4"></i>
+          შესვლა
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- TOP HEADER -->
   <header class="bg-wood-950 text-white shadow-md sticky top-0 z-30 border-b border-wood-800">
     <div class="w-full px-3 sm:px-5">
@@ -95,13 +132,11 @@
         
         <!-- Logo & Title -->
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-wood-950 shadow">
-            <i data-lucide="hammer" class="w-5 h-5 stroke-[2.2]"></i>
-          </div>
+          <img src="./logo.jpg" alt="Bravo Design" class="w-9 h-9 rounded-lg object-cover border border-amber-500/40 shadow">
           <div>
             <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-base font-black tracking-wide text-white leading-tight">ავეჯის წარმოება</h1>
-              <span class="text-[9px] uppercase font-bold bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded border border-amber-500/30">Mini CRM</span>
+              <h1 class="text-sm sm:text-base font-black tracking-wide text-white leading-tight">Bravo Design</h1>
+              <span class="text-[9px] uppercase font-bold bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded border border-amber-500/30">CRM</span>
             </div>
             <p class="text-[10px] text-slate-400 leading-none">ლამინატი & მდფ • შეკვეთები • ხარჯები & მოგება</p>
           </div>
@@ -124,11 +159,19 @@
         </nav>
 
         <!-- Action Buttons -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="flex items-center gap-1 sm:gap-2">
           <!-- Install PWA Button -->
           <button id="installAppBtn" onclick="installPWA()" title="აპლიკაციად დაყენება ტელეფონში" class="p-1.5 sm:px-2.5 sm:py-1.5 text-amber-300 hover:text-white bg-wood-900 hover:bg-wood-800 border border-amber-500/40 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">აპლიკაცია</span>
+          </button>
+
+          <!-- Change Password & Lock -->
+          <button onclick="openPasswordModal()" title="პაროლის შეცვლა" class="p-1.5 text-slate-300 hover:text-amber-300 bg-wood-900 hover:bg-wood-800 border border-wood-800 rounded-lg transition-colors">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="lockApp()" title="ბაზის ჩაკეტვა" class="p-1.5 text-slate-300 hover:text-rose-400 bg-wood-900 hover:bg-wood-800 border border-wood-800 rounded-lg transition-colors">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
           </button>
 
           <!-- Backup Export/Import -->
@@ -643,10 +686,13 @@
         
         <!-- Header -->
         <div class="flex justify-between items-start border-b-2 border-amber-600 pb-5 mb-6">
-          <div>
-            <h2 class="text-2xl font-black text-slate-900 tracking-tight">ავეჯის წარმოება</h2>
-            <p class="text-xs text-slate-500 mt-0.5">ლამინატი &bull; მდფ &bull; ინდივიდუალური შეკვეთები</p>
-            <p class="text-xs text-slate-500">საამქრო / სერვისი: თბილისი</p>
+          <div class="flex items-center gap-3">
+            <img src="./logo.jpg" alt="Bravo Design" class="w-12 h-12 rounded-xl object-cover border border-amber-500/40">
+            <div>
+              <h2 class="text-2xl font-black text-slate-900 tracking-tight">Bravo Design</h2>
+              <p class="text-xs text-slate-500 mt-0.5">ლამინატი &bull; მდფ &bull; ინდივიდუალური ავეჯი</p>
+              <p class="text-xs text-slate-500">საამქრო / სერვისი: თბილისი</p>
+            </div>
           </div>
           <div class="text-right">
             <span id="printDocTitle" class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">შეკვეთის ბარათი / ხარჯთაღრიცხვა</span>
@@ -740,6 +786,42 @@
 
       </div>
 
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: CHANGE PASSWORD                    -->
+  <!-- ========================================== -->
+  <div id="passwordModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden my-6">
+      <div class="bg-wood-950 text-white px-5 py-3.5 flex items-center justify-between border-b border-wood-800">
+        <h3 class="font-bold text-sm flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+          პაროლის შეცვლა
+        </h3>
+        <button onclick="closePasswordModal()" class="text-slate-400 hover:text-white p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="changePassword(event)" class="p-5 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">მიმდინარე პაროლი *</label>
+          <input type="password" id="oldPasswordInput" required class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ახალი პაროლი *</label>
+          <input type="password" id="newPasswordInput" required minlength="4" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">გაიმეორეთ ახალი პაროლი *</label>
+          <input type="password" id="confirmPasswordInput" required minlength="4" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+        </div>
+        <p id="passChangeMsg" class="hidden text-xs font-bold"></p>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closePasswordModal()" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg">გაუქმება</button>
+          <button type="submit" class="px-4 py-1.5 text-xs bg-amber-500 hover:bg-amber-600 font-bold text-wood-950 rounded-lg">შენახვა</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1616,8 +1698,130 @@
       });
     }
 
+    // Private Password Protection (SHA-256)
+    const DEFAULT_PASS_PLAIN = 'bravo2026';
+
+    async function hashPassword(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(str);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback for file:// context where crypto.subtle may be restricted
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    async function getStoredPassHash() {
+      let saved = localStorage.getItem('bravo_crm_pass_hash');
+      if (!saved) {
+        saved = await hashPassword(DEFAULT_PASS_PLAIN);
+        localStorage.setItem('bravo_crm_pass_hash', saved);
+      }
+      return saved;
+    }
+
+    async function checkAuthOnLoad() {
+      await getStoredPassHash();
+      const isUnlocked = sessionStorage.getItem('bravo_crm_unlocked') === '1' || localStorage.getItem('bravo_crm_remembered') === '1';
+      if (isUnlocked) {
+        document.getElementById('lockScreen').classList.add('hidden');
+      } else {
+        document.getElementById('lockScreen').classList.remove('hidden');
+      }
+    }
+
+    async function unlockApp(e) {
+      e.preventDefault();
+      const input = document.getElementById('lockPasswordInput');
+      const err = document.getElementById('lockErrorMsg');
+      const enteredHash = await hashPassword(input.value);
+      const storedHash = await getStoredPassHash();
+
+      if (enteredHash === storedHash) {
+        err.classList.add('hidden');
+        sessionStorage.setItem('bravo_crm_unlocked', '1');
+        if (document.getElementById('rememberDeviceCheck').checked) {
+          localStorage.setItem('bravo_crm_remembered', '1');
+        } else {
+          localStorage.removeItem('bravo_crm_remembered');
+        }
+        input.value = '';
+        document.getElementById('lockScreen').classList.add('hidden');
+      } else {
+        err.classList.remove('hidden');
+        input.focus();
+        input.select();
+      }
+    }
+
+    function lockApp() {
+      sessionStorage.removeItem('bravo_crm_unlocked');
+      localStorage.removeItem('bravo_crm_remembered');
+      document.getElementById('lockErrorMsg').classList.add('hidden');
+      document.getElementById('lockPasswordInput').value = '';
+      document.getElementById('lockScreen').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function togglePasswordVisibility(inputId) {
+      const el = document.getElementById(inputId);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+
+    function openPasswordModal() {
+      document.getElementById('oldPasswordInput').value = '';
+      document.getElementById('newPasswordInput').value = '';
+      document.getElementById('confirmPasswordInput').value = '';
+      document.getElementById('passChangeMsg').classList.add('hidden');
+      document.getElementById('passwordModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePasswordModal() {
+      document.getElementById('passwordModal').classList.add('hidden');
+    }
+
+    async function changePassword(e) {
+      e.preventDefault();
+      const oldPass = document.getElementById('oldPasswordInput').value;
+      const newPass = document.getElementById('newPasswordInput').value;
+      const confirmPass = document.getElementById('confirmPasswordInput').value;
+      const msgEl = document.getElementById('passChangeMsg');
+
+      const oldHash = await hashPassword(oldPass);
+      const storedHash = await getStoredPassHash();
+
+      if (oldHash !== storedHash) {
+        msgEl.textContent = 'მიმდინარე პაროლი არასწორია!';
+        msgEl.className = 'text-xs font-bold text-rose-600';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        msgEl.textContent = 'ახალი პაროლები არ ემთხვევა!';
+        msgEl.className = 'text-xs font-bold text-rose-600';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const newHash = await hashPassword(newPass);
+      localStorage.setItem('bravo_crm_pass_hash', newHash);
+      msgEl.textContent = 'პაროლი წარმატებით შეიცვალა!';
+      msgEl.className = 'text-xs font-bold text-emerald-600';
+      msgEl.classList.remove('hidden');
+      setTimeout(() => closePasswordModal(), 1000);
+    }
+
     // Init App on load
     window.addEventListener('DOMContentLoaded', () => {
+      checkAuthOnLoad();
       init();
     });
   </script>

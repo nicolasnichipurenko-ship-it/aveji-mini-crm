@@ -1,13 +1,13 @@
 {
-  "name": "ავეჯის წარმოება — Mini CRM",
-  "short_name": "ავეჯი CRM",
-  "description": "ლამინატის და MDF ავეჯის წარმოების შეკვეთების, ხარჯების და მოგების მართვის სისტემა",
+  "name": "Bravo Design — ავეჯის წარმოება CRM",
+  "short_name": "Bravo Design",
+  "description": "Bravo Design — ლამინატის და MDF ავეჯის წარმოების შეკვეთების, ხარჯების და მოგების მართვის სისტემა",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#17100b",
-  "background_color": "#f1f5f9",
+  "theme_color": "#543d2b",
+  "background_color": "#3c2b1e",
   "icons": [
     {
       "src": "./icon-192.png",
