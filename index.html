@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#17100b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ავეჯი CRM">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <title>ავეჯის წარმოება — Mini CRM</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fbf7ee',
+              100: '#f4ecd7',
+              200: '#e8d5ad',
+              500: '#c59b27',
+              600: '#a97d1c',
+              700: '#865f17',
+              800: '#654614',
+              900: '#432d0c',
+            },
+            wood: {
+              50: '#faf6f0',
+              100: '#f2e8da',
+              200: '#e3cfb5',
+              700: '#543d2b',
+              800: '#3c2b1e',
+              900: '#261b13',
+              950: '#17100b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fira+GO:wght@300;400;500;600;700;800&display=swap');
+    * {
+      font-family: 'Fira GO', sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 25px;
+        background: white;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
+
+  <!-- TOP HEADER -->
+  <header class="bg-wood-950 text-white shadow-md sticky top-0 z-30 border-b border-wood-800">
+    <div class="w-full px-3 sm:px-5">
+      <div class="flex items-center justify-between h-13 py-2">
+        
+        <!-- Logo & Title -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-wood-950 shadow">
+            <i data-lucide="hammer" class="w-5 h-5 stroke-[2.2]"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm sm:text-base font-black tracking-wide text-white leading-tight">ავეჯის წარმოება</h1>
+              <span class="text-[9px] uppercase font-bold bg-amber-500/20 text-amber-300 px-1.5 py-0.2 rounded border border-amber-500/30">Mini CRM</span>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-none">ლამინატი & მდფ • შეკვეთები • ხარჯები & მოგება</p>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-1 bg-wood-900/80 p-0.5 rounded-lg border border-wood-800 text-xs">
+          <button onclick="switchTab('orders')" id="tabBtn-orders" class="px-3 py-1 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-500 text-wood-950 shadow">
+            <i data-lucide="layout-kanban" class="w-3.5 h-3.5"></i>
+            შეკვეთები
+          </button>
+          <button onclick="switchTab('analytics')" id="tabBtn-analytics" class="px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            ანალიტიკა
+          </button>
+          <a href="../furniture-smart-cut/index.html" class="px-2.5 py-1 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white hover:from-emerald-500 hover:to-teal-500 shadow">
+            <i data-lucide="cuboid" class="w-3.5 h-3.5"></i>
+            SmartCut 3D
+          </a>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Install PWA Button -->
+          <button id="installAppBtn" onclick="installPWA()" title="აპლიკაციად დაყენება ტელეფონში" class="p-1.5 sm:px-2.5 sm:py-1.5 text-amber-300 hover:text-white bg-wood-900 hover:bg-wood-800 border border-amber-500/40 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">აპლიკაცია</span>
+          </button>
+
+          <!-- Backup Export/Import -->
+          <button onclick="exportData()" title="მონაცემების ჩამოტვირთვა" class="p-1.5 text-slate-300 hover:text-white bg-wood-900 hover:bg-wood-800 border border-wood-800 rounded-lg transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          </button>
+          <label title="მონაცემების აღდგენა" class="p-1.5 text-slate-300 hover:text-white bg-wood-900 hover:bg-wood-800 border border-wood-800 rounded-lg transition-colors cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <input type="file" id="importFileInput" accept=".json" onchange="importData(event)" class="hidden">
+          </label>
+
+          <!-- New Order Button -->
+          <button onclick="openOrderModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-wood-950 font-bold px-2.5 sm:px-3 py-1.5 rounded-lg shadow transition-all flex items-center gap-1 text-xs">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+            <span class="hidden sm:inline">ახალი შეკვეთა</span>
+            <span class="sm:hidden">ახალი</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Mobile Tabs Bar -->
+      <div class="flex md:hidden items-center justify-start py-1.5 border-t border-wood-800 text-[11px] overflow-x-auto gap-2">
+        <button onclick="switchTab('orders')" id="mTabBtn-orders" class="px-2 py-0.5 rounded text-amber-400 font-bold whitespace-nowrap">შეკვეთები</button>
+        <button onclick="switchTab('analytics')" id="mTabBtn-analytics" class="px-2 py-0.5 rounded text-slate-300 whitespace-nowrap">ანალიტიკა</button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <main class="w-full px-2 sm:px-4 py-3 flex-1 flex flex-col gap-2.5 lg:overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- TAB 1: ORDERS & WORKSHOP (MAIN CRM)       -->
+    <!-- ========================================== -->
+    <div id="tabContent-orders" class="flex-1 flex flex-col gap-2.5 lg:overflow-hidden">
+      
+      <!-- COMPACT KPI STATS CARDS -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <!-- Active Orders -->
+        <div class="bg-white rounded-lg px-3 py-2 shadow-xs border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-semibold text-slate-500 leading-tight">აქტიური</p>
+            <h3 id="statActiveOrders" class="text-lg font-black text-slate-800 leading-tight mt-0.5">0</h3>
+          </div>
+          <div class="w-7 h-7 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- In Production -->
+        <div class="bg-white rounded-lg px-3 py-2 shadow-xs border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-semibold text-slate-500 leading-tight">საამქროში</p>
+            <h3 id="statInProduction" class="text-lg font-black text-amber-600 leading-tight mt-0.5">0</h3>
+          </div>
+          <div class="w-7 h-7 rounded-md bg-amber-50 text-amber-600 flex items-center justify-center">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Total Turnover -->
+        <div class="bg-white rounded-lg px-3 py-2 shadow-xs border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-semibold text-slate-500 leading-tight">გადახდილი / სულ</p>
+            <h3 id="statTotalAdvance" class="text-sm font-black text-slate-800 leading-tight mt-0.5">0 ₾</h3>
+            <p id="statTotalAmount" class="text-[9px] text-slate-400 leading-none mt-0.5">სულ: 0 ₾</p>
+          </div>
+          <div class="w-7 h-7 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Pending Balance -->
+        <div class="bg-white rounded-lg px-3 py-2 shadow-xs border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-semibold text-slate-500 leading-tight">მისაღები ნაშთი</p>
+            <h3 id="statTotalPending" class="text-sm font-black text-rose-600 leading-tight mt-0.5">0 ₾</h3>
+          </div>
+          <div class="w-7 h-7 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center">
+            <i data-lucide="clock" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Total Expenses -->
+        <div class="bg-white rounded-lg px-3 py-2 shadow-xs border border-slate-200/80 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-semibold text-slate-500 leading-tight">ჯამური ხარჯი</p>
+            <h3 id="statTotalExpenses" class="text-sm font-black text-orange-600 leading-tight mt-0.5">0 ₾</h3>
+          </div>
+          <div class="w-7 h-7 rounded-md bg-orange-50 text-orange-600 flex items-center justify-center">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+          </div>
+        </div>
+
+        <!-- Net Profit -->
+        <div class="bg-white rounded-lg px-3 py-2 shadow-xs border border-emerald-200/90 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-semibold text-emerald-700 leading-tight">სუფთა მოგება</p>
+            <h3 id="statTotalProfit" class="text-sm font-black text-emerald-600 leading-tight mt-0.5">0 ₾</h3>
+          </div>
+          <div class="w-7 h-7 rounded-md bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- COMPACT SEARCH & FILTER BAR -->
+      <section class="bg-white rounded-lg px-3 py-1.5 shadow-xs border border-slate-200/80 flex flex-wrap gap-2 items-center justify-between">
+        
+        <!-- Search bar -->
+        <div class="relative w-full sm:w-64">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            oninput="handleFilterChange()" 
+            placeholder="ძიება: კლიენტი, ნომერი..." 
+            class="w-full pl-8 pr-3 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs focus:outline-none focus:ring-1 focus:ring-amber-500/50"
+          >
+        </div>
+
+        <!-- Filters & View Mode -->
+        <div class="flex items-center gap-1.5 ml-auto text-xs">
+          <select id="filterMaterial" onchange="handleFilterChange()" class="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-[11px] text-slate-700 focus:outline-none">
+            <option value="all">ყველა მასალა</option>
+            <option value="ლამინატი">ლამინატი</option>
+            <option value="მდფ">მდფ</option>
+            <option value="შერეული">ლამინატი + მდფ</option>
+          </select>
+
+          <select id="filterType" onchange="handleFilterChange()" class="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-[11px] text-slate-700 focus:outline-none">
+            <option value="all">ყველა ავეჯი</option>
+            <option value="სამზარეულო">სამზარეულო</option>
+            <option value="კარადა-კუპე">კარადა-კუპე</option>
+            <option value="საძინებელი">საძინებელი</option>
+            <option value="სააბაზანო">სააბაზანო</option>
+            <option value="საოფისე">საოფისე</option>
+            <option value="TV კედელი">TV კედელი</option>
+            <option value="სხვა">სხვა</option>
+          </select>
+
+          <!-- Toggle Kanban / List -->
+          <div class="bg-slate-100 p-0.5 rounded-md border border-slate-200 flex items-center text-xs">
+            <button id="viewKanbanBtn" onclick="switchOrdersView('kanban')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-wood-950 shadow-xs">
+              კანბანი
+            </button>
+            <button id="viewListBtn" onclick="switchOrdersView('list')" class="px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:text-slate-900">
+              სია
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 7-COLUMN FULL-WIDTH KANBAN ON DESKTOP, SWIPEABLE SNAP CARDS ON MOBILE -->
+      <section id="kanbanView" class="flex-1 flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-2 lg:pb-0 lg:grid lg:grid-cols-7 lg:gap-2 w-full lg:overflow-hidden min-h-0 select-none custom-scroll">
+        <!-- Rendered via JavaScript -->
+      </section>
+
+      <!-- LIST TABLE VIEW -->
+      <section id="listView" class="hidden flex-1 bg-white rounded-lg shadow-xs border border-slate-200/80 overflow-y-auto custom-scroll">
+        <table class="w-full text-left text-xs text-slate-600">
+          <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200 sticky top-0">
+            <tr>
+              <th class="px-3 py-2">#ID / თარიღი</th>
+              <th class="px-3 py-2">დამკვეთი & ტელეფონი</th>
+              <th class="px-3 py-2">ავეჯი & მასალა</th>
+              <th class="px-3 py-2">ოსტატი</th>
+              <th class="px-3 py-2">სტატუსი</th>
+              <th class="px-3 py-2">ღირებულება</th>
+              <th class="px-3 py-2">გადახდილი</th>
+              <th class="px-3 py-2">ნაშთი</th>
+              <th class="px-3 py-2">ხარჯი</th>
+              <th class="px-3 py-2">მოგება</th>
+              <th class="px-3 py-2">ვადა</th>
+              <th class="px-3 py-2 text-right">მოქმედება</th>
+            </tr>
+          </thead>
+          <tbody id="listTableBody" class="divide-y divide-slate-100">
+            <!-- Rendered via JavaScript -->
+          </tbody>
+        </table>
+      </section>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 2: FINANCIAL ANALYTICS & REPORTS      -->
+    <!-- ========================================== -->
+    <div id="tabContent-analytics" class="hidden flex-1 overflow-y-auto custom-scroll flex flex-col gap-5 pb-6">
+      
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="trending-up" class="w-5 h-5 text-emerald-600"></i>
+            ფინანსური ანალიტიკა და შეკვეთების განაწილება
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">საწარმოს შემოსავლები, ავეჯის პოპულარული ტიპები და მიმდინარე ფინანსური ბალანსი.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Summary Financial Card -->
+        <div class="bg-gradient-to-br from-wood-900 to-wood-950 text-white rounded-2xl p-6 shadow-md border border-wood-800 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">ჯამური პორტფელი</span>
+            <h3 id="anTotalTurnover" class="text-3xl font-black text-white mt-1">0 ₾</h3>
+            <p class="text-xs text-slate-400 mt-1">ყველა რეგისტრირებული შეკვეთის ჯამი</p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-wood-800/80 space-y-3 text-xs">
+            <div class="flex justify-between items-center text-slate-300">
+              <span>ჩაბარებული პროექტები:</span>
+              <span id="anCompletedAmount" class="font-bold text-emerald-400">0 ₾</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span>მიმდინარე წარმოებაში:</span>
+              <span id="anActiveAmount" class="font-bold text-amber-400">0 ₾</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300">
+              <span>მისაღები ნაშთი:</span>
+              <span id="anPendingAmount" class="font-bold text-rose-400">0 ₾</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-300 pt-2 border-t border-wood-800/80">
+              <span>ჯამური ხარჯი:</span>
+              <span id="anTotalExpenses" class="font-bold text-orange-400">0 ₾</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-100 text-sm font-bold">
+              <span>სუფთა მოგება:</span>
+              <span id="anTotalProfit" class="font-black text-emerald-400">0 ₾</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Furniture Types Breakdown -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-4 flex items-center gap-1.5">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-amber-600"></i>
+            ავეჯის ტიპების განაწილება
+          </h3>
+          <div id="analyticsTypesList" class="space-y-3">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+
+        <!-- Material Preference -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+          <h3 class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-4 flex items-center gap-1.5">
+            <i data-lucide="award" class="w-4 h-4 text-amber-600"></i>
+            საუკეთესო პრაქტიკა და რჩევები საამქროს
+          </h3>
+          <ul class="text-xs text-slate-600 space-y-2.5">
+            <li class="flex items-start gap-2">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+              <span><strong>ავანსის აღება:</strong> მინიმუმ 50-60% მასალების შეძენამდე რისკის შესამცირებლად.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+              <span><strong>ხარჯების აღრიცხვა:</strong> თითოეულ შეკვეთაში ჩამოწერეთ მასალის, ფურნიტურის და ხელობის ხარჯი ზუსტი მოგების სანახავად.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i data-lucide="check" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+              <span><strong>ხელშეკრულება:</strong> ყოველთვის დაბეჭდეთ მიღება-ჩაბარების აქტი მონტაჟის დასრულებისას.</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- MODAL: ADD / EDIT ORDER                   -->
+  <!-- ========================================== -->
+  <div id="orderModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-6">
+      
+      <!-- Modal Header -->
+      <div class="bg-wood-950 text-white px-6 py-4 flex items-center justify-between border-b border-wood-800">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-400">
+            <i data-lucide="folder-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="modalTitle" class="font-bold text-base sm:text-lg">ახალი შეკვეთის დამატება</h3>
+            <p class="text-xs text-slate-400">შეიყვანეთ დამკვეთის, ავეჯისა და ფინანსების დეტალები</p>
+          </div>
+        </div>
+        <button onclick="closeOrderModal()" class="text-slate-400 hover:text-white transition-colors p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="orderForm" onsubmit="saveOrder(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scroll">
+        <input type="hidden" id="orderId">
+
+        <!-- 1. დამკვეთის მონაცემები -->
+        <div>
+          <h4 class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="user" class="w-3.5 h-3.5 text-amber-600"></i>
+            დამკვეთის მონაცემები
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">სახელი, გვარი *</label>
+              <input type="text" id="clientName" required placeholder="მაგ. გიორგი ბერიძე" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ტელეფონის ნომერი *</label>
+              <input type="tel" id="clientPhone" required placeholder="მაგ. 599 12 34 56" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">მისამართი</label>
+              <input type="text" id="clientAddress" placeholder="მაგ. თბილისი, საბურთალო" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. ავეჯის სპეციფიკაცია -->
+        <div>
+          <h4 class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="armchair" class="w-3.5 h-3.5 text-amber-600"></i>
+            ავეჯის სპეციფიკაცია
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ავეჯის ტიპი *</label>
+              <select id="furnitureType" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                <option value="სამზარეულო">სამზარეულო</option>
+                <option value="კარადა-კუპე">კარადა-კუპე</option>
+                <option value="საძინებელი">საძინებელი</option>
+                <option value="სააბაზანო">სააბაზანო</option>
+                <option value="საოფისე">საოფისე</option>
+                <option value="TV კედელი">TV კედელი</option>
+                <option value="სხვა">სხვა</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ძირითადი მასალა *</label>
+              <input type="text" id="furnitureMaterial" required placeholder="მაგ. ლამინატი Egger + MDF აკრილი" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ფურნიტურა / რელსები</label>
+              <input type="text" id="furnitureHardware" placeholder="მაგ. Blum, GTV..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ფერი / კოდი</label>
+              <input type="text" id="furnitureColor" placeholder="მაგ. მუხა + თეთრი მატი" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">პასუხისმგებელი ოსტატი</label>
+              <input type="text" id="assignedMaster" placeholder="მაგ. გიორგი, ლევანი..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ფინანსური ნაწილი -->
+        <div>
+          <h4 class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="badge-percent" class="w-3.5 h-3.5 text-amber-600"></i>
+            ფინანსები (₾)
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">სრული ფასი (₾) *</label>
+              <input type="number" id="totalPrice" required min="0" oninput="calculateBalance()" placeholder="0" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">გადახდილი / ავანსი (₾)</label>
+              <input type="number" id="advancePaid" min="0" oninput="calculateBalance()" placeholder="0" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs sm:text-sm font-bold text-emerald-600 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">დარჩენილი ნაშთი (₾)</label>
+              <input type="text" id="balanceDue" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs sm:text-sm font-black text-rose-600 focus:outline-none cursor-not-allowed">
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.5 ხარჯების ჩამოწერა და მოგება -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs uppercase font-bold text-slate-400 tracking-wider flex items-center gap-1.5">
+              <i data-lucide="receipt" class="w-3.5 h-3.5 text-orange-600"></i>
+              ხარჯების ჩამოწერა (მასალა, ფურნიტურა, ხელობა...)
+            </h4>
+            <span id="modalExpensesCount" class="text-[11px] font-bold text-slate-500">0 ხარჯი</span>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2.5">
+            <!-- Quick Add Expense Row -->
+            <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
+              <input type="text" id="newExpenseDesc" onkeydown="handleExpenseKeydown(event)" placeholder="აღწერა (მაგ. მასალა, ფურნიტურა, დაჭრა...)" class="flex-1 px-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+              <div class="flex gap-2">
+                <input type="number" id="newExpenseAmount" min="0" step="0.01" onkeydown="handleExpenseKeydown(event)" placeholder="ფასი (₾)" class="flex-1 sm:w-28 px-3 py-2 sm:py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                <button type="button" onclick="addExpenseRow()" class="px-3 py-2 sm:py-1.5 bg-wood-900 hover:bg-wood-800 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-1 shrink-0 transition-colors">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  დამატება
+                </button>
+              </div>
+            </div>
+
+            <!-- Expenses List -->
+            <div id="modalExpensesList" class="space-y-1.5 max-h-40 overflow-y-auto custom-scroll">
+              <!-- Expense items rendered by JS -->
+            </div>
+
+            <!-- Live Profit Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2.5 border-t border-slate-200 text-xs">
+              <div class="bg-white px-2.5 py-2 rounded-lg border border-slate-200">
+                <span class="block text-[10px] text-slate-500 font-semibold">ჯამური ხარჯი:</span>
+                <span id="modalTotalExpenses" class="text-sm font-black text-orange-600">0 ₾</span>
+              </div>
+              <div class="bg-white px-2.5 py-2 rounded-lg border border-slate-200">
+                <span class="block text-[10px] text-slate-500 font-semibold">გადახდილიდან მოგება:</span>
+                <span id="modalPaidProfit" class="text-sm font-black text-emerald-600">0 ₾</span>
+              </div>
+              <div class="bg-emerald-50 px-2.5 py-2 rounded-lg border border-emerald-200">
+                <span class="block text-[10px] text-emerald-700 font-semibold">სრული მოგება (ფასიდან):</span>
+                <span id="modalFullProfit" class="text-sm font-black text-emerald-700">0 ₾</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. სტატუსი და ვადები -->
+        <div>
+          <h4 class="text-xs uppercase font-bold text-slate-400 tracking-wider mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-600"></i>
+            სტატუსი და ვადები
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">მიმდინარე ეტაპი *</label>
+              <select id="orderStage" required class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+                <option value="measurement">1. 📏 აზომვა</option>
+                <option value="design">2. 📐 დიზაინი / ესკიზი</option>
+                <option value="material">3. 🪵 მასალის შეკვეთა</option>
+                <option value="cutting">4. ⚙️ დაჭრა / დაწიბოვება</option>
+                <option value="assembly">5. 🔨 აწყობა საამქროში</option>
+                <option value="installation">6. 🚚 მონტაჟი</option>
+                <option value="completed">7. ✅ ჩაბარებული</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">შეკვეთის თარიღი</label>
+              <input type="date" id="orderDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ჩაბარების ვადა (Deadline)</label>
+              <input type="date" id="orderDeadline" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. დეტალები / შენიშვნა -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">დეტალები / სპეციფიკაცია</label>
+          <textarea id="orderNotes" rows="2" placeholder="მაგ. ნიჟარის ამოჭრა, LED განათება, უსახელურო პროფილი (Gola)..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50"></textarea>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeOrderModal()" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs sm:text-sm font-medium hover:bg-slate-50 transition-colors">
+            გაუქმება
+          </button>
+          <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-wood-950 font-bold px-5 py-2 rounded-lg text-xs sm:text-sm shadow transition-all">
+            შენახვა
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: PRINT / INVOICE & ACT (PDF READY)  -->
+  <!-- ========================================== -->
+  <div id="printModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden my-6">
+      
+      <!-- Action Bar -->
+      <div class="bg-slate-100 px-6 py-3 border-b border-slate-200 flex items-center justify-between no-print">
+        <div class="flex items-center gap-2">
+          <button onclick="setPrintMode('invoice')" id="printModeInvBtn" class="px-3 py-1 bg-white border border-slate-300 font-bold text-xs rounded-lg text-slate-800 shadow-sm">
+            📄 ხარჯთაღრიცხვა / ინვოისი
+          </button>
+          <button onclick="setPrintMode('act')" id="printModeActBtn" class="px-3 py-1 hover:bg-white border border-transparent font-medium text-xs rounded-lg text-slate-600">
+            🤝 მიღება-ჩაბარების აქტი
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="bg-amber-500 hover:bg-amber-600 text-wood-950 font-bold text-xs px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all shadow">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            დაბეჭდვა / PDF
+          </button>
+          <button onclick="closePrintModal()" class="text-slate-500 hover:text-slate-800 p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Area -->
+      <div id="printArea" class="p-8 text-slate-800 bg-white">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-start border-b-2 border-amber-600 pb-5 mb-6">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight">ავეჯის წარმოება</h2>
+            <p class="text-xs text-slate-500 mt-0.5">ლამინატი &bull; მდფ &bull; ინდივიდუალური შეკვეთები</p>
+            <p class="text-xs text-slate-500">საამქრო / სერვისი: თბილისი</p>
+          </div>
+          <div class="text-right">
+            <span id="printDocTitle" class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">შეკვეთის ბარათი / ხარჯთაღრიცხვა</span>
+            <h3 id="invNumber" class="text-lg font-bold text-slate-900 mt-1">#ORD-000</h3>
+            <p id="invDate" class="text-xs text-slate-500">თარიღი: 2026-11-15</p>
+          </div>
+        </div>
+
+        <!-- Client & Order Info -->
+        <div class="grid grid-cols-2 gap-6 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs sm:text-sm">
+          <div>
+            <h4 class="text-[11px] uppercase font-bold text-slate-400 mb-1.5">დამკვეთი:</h4>
+            <p id="invClientName" class="font-bold text-slate-900 text-base">გიორგი ბერიძე</p>
+            <p id="invClientPhone" class="text-slate-600 mt-0.5">ტელ: 599 00 00 00</p>
+            <p id="invClientAddress" class="text-slate-600">მისამართი: თბილისი</p>
+          </div>
+          <div>
+            <h4 class="text-[11px] uppercase font-bold text-slate-400 mb-1.5">სპეციფიკაცია:</h4>
+            <p id="invFurnitureType" class="font-semibold text-slate-800">ავეჯი: სამზარეულო</p>
+            <p id="invMaterial" class="text-slate-600">მასალა: ლამინატი + მდფ</p>
+            <p id="invHardware" class="text-slate-600">ფურნიტურა: Blum</p>
+            <p id="invMaster" class="text-slate-600">ოსტატი: გიორგი</p>
+            <p id="invDeadline" class="text-slate-600 font-medium mt-1">ჩაბარების ვადა: 2026-12-01</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Body based on Print Mode -->
+        <div id="printInvoiceContent">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse mb-6">
+            <thead>
+              <tr class="border-b border-slate-300 text-[11px] font-bold uppercase text-slate-500">
+                <th class="py-2.5">აღწერა / დეტალები</th>
+                <th class="py-2.5 text-right">ღირებულება (₾)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="py-3">
+                  <p id="invTableItem" class="font-bold text-slate-800">სამზარეულოს დამზადება და მონტაჟი</p>
+                  <p id="invTableNotes" class="text-xs text-slate-500 mt-0.5">ინდივიდუალური ზომებით, მასალების, ფურნიტურისა და მონტაჟის ჩათვლით</p>
+                </td>
+                <td id="invTableTotal" class="py-3 text-right font-bold text-slate-900">0.00 ₾</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Financial summary -->
+          <div class="flex justify-end mb-8">
+            <div class="w-64 space-y-2 text-xs sm:text-sm">
+              <div class="flex justify-between py-1 border-b border-slate-200">
+                <span class="text-slate-500">სრული ღირებულება:</span>
+                <span id="invSummaryTotal" class="font-bold text-slate-900">0.00 ₾</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-200 text-emerald-700">
+                <span>გადახდილი ავანსი:</span>
+                <span id="invSummaryAdvance" class="font-bold">0.00 ₾</span>
+              </div>
+              <div class="flex justify-between py-1 text-sm sm:text-base text-rose-700 font-bold">
+                <span>დარჩენილი ნაშთი:</span>
+                <span id="invSummaryBalance">0.00 ₾</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="printActContent" class="hidden mb-8 text-xs leading-relaxed text-slate-700 space-y-3">
+          <p>
+            ჩვენ, ქვემორე ხელის მომწერნი: შემსრულებელი (ავეჯის საამქრო) და დამკვეთი (<strong id="actClientName"></strong>), ვადასტურებთ, რომ შეკვეთით გათვალისწინებული ავეჯი დამზადებულია, აწყობილია და დამონტაჟებულია სრულყოფილად, ხარვეზების გარეშე, დამკვეთის მოთხოვნებისა და შეთანხმებული სპეციფიკაციის შესაბამისად.
+          </p>
+          <p>
+            დამკვეთს პრეტენზია ავეჯის ვიზუალურ, კონსტრუქციულ და ფუნქციურ მდგომარეობასთან დაკავშირებით არ გააჩნია.
+          </p>
+          <div class="bg-slate-50 p-3 rounded-lg border text-[11px] text-slate-600">
+            <strong>გარანტია:</strong> საამქრო იძლევა 12-თვიან საგარანტიო მომსახურებას ავეჯის კონსტრუქციულ ელემენტებსა და ფურნიტურაზე, სწორი ექსპლუატაციის პირობებში.
+          </div>
+        </div>
+
+        <!-- Signatures -->
+        <div class="grid grid-cols-2 gap-12 pt-8 border-t border-slate-300 text-xs text-slate-600">
+          <div>
+            <p class="font-bold text-slate-800 mb-6">შემსრულებელი (საამქრო):</p>
+            <div class="border-b border-slate-400 w-44 mb-1"></div>
+            <p>ხელმოწერა / თარიღი</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-800 mb-6">მიმღები (დამკვეთი):</p>
+            <div class="border-b border-slate-400 w-44 mb-1"></div>
+            <p>ხელმოწერა / თარიღი</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // Kanban Stages Configuration
+    const STAGES = [
+      { id: 'measurement', title: 'აზომვა', countBg: 'bg-indigo-100 text-indigo-800' },
+      { id: 'design', title: 'დიზაინი / ესკიზი', countBg: 'bg-cyan-100 text-cyan-800' },
+      { id: 'material', title: 'მასალის შეკვეთა', countBg: 'bg-amber-100 text-amber-800' },
+      { id: 'cutting', title: 'დაჭრა / დაწიბოვება', countBg: 'bg-orange-100 text-orange-800' },
+      { id: 'assembly', title: 'აწყობა საამქროში', countBg: 'bg-purple-100 text-purple-800' },
+      { id: 'installation', title: 'მონტაჟი', countBg: 'bg-blue-100 text-blue-800' },
+      { id: 'completed', title: 'ჩაბარებული', countBg: 'bg-emerald-100 text-emerald-800' }
+    ];
+
+    // Default Orders
+    const DEFAULT_ORDERS = [
+      {
+        id: "ORD-101",
+        clientName: "დავით გიორგაძე",
+        clientPhone: "599 45 12 78",
+        clientAddress: "თბილისი, ვაკე, ჭავჭავაძის 42",
+        furnitureType: "სამზარეულო",
+        furnitureMaterial: "MDF აკრილი (პრიალა) + ლამინატი Kastamonu",
+        furnitureHardware: "Blum Aventos HF + Blum Tandembox",
+        furnitureColor: "ნაცრისფერი ანტრაციტი + მუხა",
+        assignedMaster: "გიორგი ოსტატი",
+        totalPrice: 6800,
+        advancePaid: 4000,
+        expenses: [
+          { id: 1, description: "ლამინატი & MDF აკრილი", amount: 1850 },
+          { id: 2, description: "Blum ფურნიტურა", amount: 950 },
+          { id: 3, description: "დაჭრა და დაწიბოვება", amount: 320 }
+        ],
+        stage: "cutting",
+        orderDate: "2026-11-05",
+        deadline: "2026-11-25",
+        notes: "ჩაშენებული მაცივარი და ღუმელი. LED განათება სამუშაო ზედაპირზე."
+      },
+      {
+        id: "ORD-102",
+        clientName: "მარიამ კაპანაძე",
+        clientPhone: "577 33 22 11",
+        clientAddress: "თბილისი, საბურთალო, ნუცუბიძის 3",
+        furnitureType: "კარადა-კუპე",
+        furnitureMaterial: "ლამინატი Egger (18მმ) + სარკის კარები",
+        furnitureHardware: "სრიალა სისტემა Sevroll + 1მმ PVC",
+        furnitureColor: "თეთრი პრემიუმი W980",
+        assignedMaster: "ლევანი",
+        totalPrice: 2400,
+        advancePaid: 1500,
+        expenses: [
+          { id: 1, description: "მასალა (Egger)", amount: 720 },
+          { id: 2, description: "სარკე და კუპე სისტემა", amount: 480 }
+        ],
+        stage: "assembly",
+        orderDate: "2026-11-08",
+        deadline: "2026-11-20",
+        notes: "შიდა უჯრები დამალული რელსებით, საკიდი ლიფტი (პანტოგრაფი)."
+      },
+      {
+        id: "ORD-103",
+        clientName: "გიორგი ნოზაძე",
+        clientPhone: "555 89 77 44",
+        clientAddress: "რუსთავი, შარტავას 15",
+        furnitureType: "სააბაზანო",
+        furnitureMaterial: "MDF შეღებილი (ტენმედეგი RAL 7035)",
+        furnitureHardware: "DTC Push-to-open ვაკუუმით",
+        furnitureColor: "ღია ნაცრისფერი მატი",
+        assignedMaster: "დათო",
+        totalPrice: 1600,
+        advancePaid: 800,
+        expenses: [
+          { id: 1, description: "MDF & შეღებვა", amount: 450 }
+        ],
+        stage: "material",
+        orderDate: "2026-11-12",
+        deadline: "2026-11-28",
+        notes: "ქვის ზედაპირის ჭრილი ნიჟარაზე და ონკანზე."
+      },
+      {
+        id: "ORD-104",
+        clientName: "ლევან ჩხეიძე",
+        clientPhone: "591 60 70 80",
+        clientAddress: "თბილისი, დიღმის მასივი",
+        furnitureType: "TV კედელი",
+        furnitureMaterial: "ლამინატი AGT + შპონირებული MDF",
+        furnitureHardware: "GTV ფურნიტურა",
+        furnitureColor: "კაკალი + შავი მატი",
+        assignedMaster: "გიორგი ოსტატი",
+        totalPrice: 1900,
+        advancePaid: 1000,
+        expenses: [],
+        stage: "design",
+        orderDate: "2026-11-14",
+        deadline: "2026-12-05",
+        notes: "3D ესკიზი შესათანხმებელია."
+      },
+      {
+        id: "ORD-105",
+        clientName: "სალომე ჯაფარიძე",
+        clientPhone: "598 12 45 90",
+        clientAddress: "ბათუმი, ხიმშიაშვილის 24",
+        furnitureType: "საძინებელი",
+        furnitureMaterial: "ლამინატი Kastamonu + MDF რბილი საზურგე",
+        furnitureHardware: "ამწევი მექანიზმი გაზლიფტებით",
+        furnitureColor: "ბეჟი მუხა",
+        assignedMaster: "დათო",
+        totalPrice: 3200,
+        advancePaid: 3200,
+        expenses: [
+          { id: 1, description: "ლამინატი და MDF", amount: 950 },
+          { id: 2, description: "ფურნიტურა და გაზლიფტი", amount: 350 },
+          { id: 3, description: "ხელობა და ტრანსპორტი", amount: 500 }
+        ],
+        stage: "completed",
+        orderDate: "2026-10-25",
+        deadline: "2026-11-10",
+        notes: "წარმატებით ჩაბარდა, სრული თანხა მიღებულია."
+      }
+    ];
+
+    // State
+    let orders = [];
+    let modalExpenses = [];
+    let currentTab = 'orders';
+    let ordersViewMode = 'kanban';
+    let currentPrintOrder = null;
+    let currentPrintMode = 'invoice';
+
+    function getOrderExpensesTotal(order) {
+      if (!order || !Array.isArray(order.expenses)) return 0;
+      return order.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    // Initialization
+    function init() {
+      const savedOrders = localStorage.getItem('furniture_crm_orders');
+      orders = savedOrders ? JSON.parse(savedOrders) : [...DEFAULT_ORDERS];
+      renderAll();
+    }
+
+    function saveAllToStorage() {
+      localStorage.setItem('furniture_crm_orders', JSON.stringify(orders));
+    }
+
+    // Switch Top Tabs
+    function switchTab(tabId) {
+      currentTab = tabId;
+      const tabs = ['orders', 'analytics'];
+      
+      tabs.forEach(t => {
+        const content = document.getElementById(`tabContent-${t}`);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        const mBtn = document.getElementById(`mTabBtn-${t}`);
+
+        if (t === tabId) {
+          content.classList.remove('hidden');
+          if (btn) btn.className = "px-3 py-1 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-500 text-wood-950 shadow";
+          if (mBtn) mBtn.className = "px-2 py-0.5 rounded text-amber-400 font-bold whitespace-nowrap";
+        } else {
+          content.classList.add('hidden');
+          if (btn) btn.className = "px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white";
+          if (mBtn) mBtn.className = "px-2 py-0.5 rounded text-slate-300 whitespace-nowrap";
+        }
+      });
+
+      renderAll();
+      lucide.createIcons();
+    }
+
+    // Switch View Inside Orders (Kanban vs List)
+    function switchOrdersView(mode) {
+      ordersViewMode = mode;
+      const kanbanView = document.getElementById('kanbanView');
+      const listView = document.getElementById('listView');
+      const kBtn = document.getElementById('viewKanbanBtn');
+      const lBtn = document.getElementById('viewListBtn');
+
+      if (mode === 'kanban') {
+        kanbanView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        kBtn.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-wood-950 shadow-xs";
+        lBtn.className = "px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:text-slate-900";
+      } else {
+        kanbanView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        lBtn.className = "px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-wood-950 shadow-xs";
+        kBtn.className = "px-2 py-0.5 rounded text-[11px] font-medium text-slate-600 hover:text-slate-900";
+      }
+      renderOrdersView();
+    }
+
+    // Render All Components
+    function renderAll() {
+      renderStats();
+      renderOrdersView();
+      renderAnalytics();
+      lucide.createIcons();
+    }
+
+    // Render Stats
+    function renderStats() {
+      const active = orders.filter(o => o.stage !== 'completed');
+      const inProd = orders.filter(o => ['cutting', 'assembly', 'installation'].includes(o.stage));
+      
+      const totalAmount = orders.reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+      const totalAdvance = orders.reduce((sum, o) => sum + (Number(o.advancePaid) || 0), 0);
+      const totalPending = orders.reduce((sum, o) => {
+        const bal = (Number(o.totalPrice) || 0) - (Number(o.advancePaid) || 0);
+        return sum + (bal > 0 ? bal : 0);
+      }, 0);
+      const totalExpenses = orders.reduce((sum, o) => sum + getOrderExpensesTotal(o), 0);
+      const totalProfit = totalAdvance - totalExpenses;
+
+      document.getElementById('statActiveOrders').textContent = active.length;
+      document.getElementById('statInProduction').textContent = inProd.length;
+      document.getElementById('statTotalAmount').textContent = 'სულ: ' + totalAmount.toLocaleString('en-US') + ' ₾';
+      document.getElementById('statTotalAdvance').textContent = totalAdvance.toLocaleString('en-US') + ' ₾';
+      document.getElementById('statTotalPending').textContent = totalPending.toLocaleString('en-US') + ' ₾';
+      document.getElementById('statTotalExpenses').textContent = totalExpenses.toLocaleString('en-US') + ' ₾';
+      
+      const profitEl = document.getElementById('statTotalProfit');
+      profitEl.textContent = totalProfit.toLocaleString('en-US') + ' ₾';
+      profitEl.className = `text-sm font-black leading-tight mt-0.5 ${totalProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+    }
+
+    // Filter Logic
+    function getFilteredOrders() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const materialFilter = document.getElementById('filterMaterial').value;
+      const typeFilter = document.getElementById('filterType').value;
+
+      return orders.filter(order => {
+        const matchText = (
+          (order.clientName || '').toLowerCase().includes(q) ||
+          (order.clientPhone || '').toLowerCase().includes(q) ||
+          (order.clientAddress || '').toLowerCase().includes(q) ||
+          (order.assignedMaster || '').toLowerCase().includes(q) ||
+          (order.id || '').toLowerCase().includes(q)
+        );
+
+        let matchMaterial = true;
+        if (materialFilter !== 'all') {
+          const mat = (order.furnitureMaterial || '').toLowerCase();
+          if (materialFilter === 'ლამინატი') matchMaterial = mat.includes('ლამინატ');
+          else if (materialFilter === 'მდფ') matchMaterial = mat.includes('მდფ') || mat.includes('mdf');
+          else if (materialFilter === 'შერეული') matchMaterial = (mat.includes('ლამინატ') && (mat.includes('მდფ') || mat.includes('mdf')));
+        }
+
+        let matchType = true;
+        if (typeFilter !== 'all') {
+          matchType = (order.furnitureType === typeFilter);
+        }
+
+        return matchText && matchMaterial && matchType;
+      });
+    }
+
+    function handleFilterChange() {
+      renderOrdersView();
+    }
+
+    // Render Orders: Kanban or List
+    function renderOrdersView() {
+      if (ordersViewMode === 'kanban') {
+        renderKanban();
+      } else {
+        renderList();
+      }
+      lucide.createIcons();
+    }
+
+    function renderKanban() {
+      const board = document.getElementById('kanbanView');
+      board.innerHTML = '';
+      const filtered = getFilteredOrders();
+
+      STAGES.forEach(stage => {
+        const stageOrders = filtered.filter(o => o.stage === stage.id);
+        const col = document.createElement('div');
+        col.className = "w-[84vw] sm:w-[300px] lg:w-auto shrink-0 snap-center min-w-0 bg-slate-200/85 rounded-lg flex flex-col max-h-[65vh] lg:max-h-none lg:h-full border border-slate-300/80 overflow-hidden shadow-2xs";
+
+        col.innerHTML = `
+          <div class="px-2 py-1.5 border-b border-slate-300/80 flex items-center justify-between bg-slate-100/90 shrink-0">
+            <span class="text-[11px] font-bold text-slate-800 truncate" title="${stage.title}">${stage.title}</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full ${stage.countBg}">${stageOrders.length}</span>
+          </div>
+          <div class="p-1.5 space-y-1.5 overflow-y-auto custom-scroll flex-1 kanban-drop-zone min-h-0" ondragover="event.preventDefault()" ondrop="handleDrop(event, '${stage.id}')">
+          </div>
+        `;
+
+        const dropZone = col.querySelector('.kanban-drop-zone');
+
+        if (stageOrders.length === 0) {
+          dropZone.innerHTML = `
+            <div class="h-20 border-2 border-dashed border-slate-300/80 rounded-md flex flex-col items-center justify-center text-slate-400 text-[10px]">
+              <i data-lucide="package-open" class="w-4 h-4 mb-0.5 opacity-40"></i>
+              ცარიელია
+            </div>
+          `;
+        } else {
+          stageOrders.forEach(order => {
+            const total = Number(order.totalPrice) || 0;
+            const paid = Number(order.advancePaid) || 0;
+            const balance = total - paid;
+            const expensesTotal = getOrderExpensesTotal(order);
+            const paidProfit = paid - expensesTotal;
+            const card = document.createElement('div');
+            card.className = "bg-white rounded-md p-2 shadow-xs border border-slate-200/90 hover:shadow-md transition-all cursor-pointer";
+            card.draggable = true;
+            card.ondragstart = (e) => e.dataTransfer.setData('text/plain', order.id);
+
+            // Deadline check
+            let deadlineHtml = '';
+            if (order.deadline) {
+              const daysLeft = Math.ceil((new Date(order.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+              let badgeColor = "bg-slate-100 text-slate-600";
+              if (daysLeft < 0) badgeColor = "bg-rose-100 text-rose-700 font-bold";
+              else if (daysLeft <= 3) badgeColor = "bg-amber-100 text-amber-800 font-bold";
+              deadlineHtml = `<span class="text-[9px] px-1 py-0.2 rounded ${badgeColor} leading-none flex items-center gap-0.5"><i data-lucide="clock" class="w-2.5 h-2.5"></i> ${order.deadline.slice(5)}</span>`;
+            }
+
+            card.innerHTML = `
+              <div class="flex items-center justify-between text-[10px] mb-0.5">
+                <span class="font-bold text-amber-800 bg-amber-50 px-1 py-0.2 rounded border border-amber-200/60 leading-none">${order.id}</span>
+                ${deadlineHtml}
+              </div>
+              <h4 class="font-bold text-slate-900 text-xs truncate hover:text-amber-600 transition-colors" title="${order.clientName}" onclick="openOrderModal('${order.id}')">${order.clientName}</h4>
+              <div class="text-[10px] text-slate-500 truncate">
+                <a href="tel:${order.clientPhone}" class="hover:underline text-slate-600">${order.clientPhone}</a>
+              </div>
+
+              <div class="mt-1 pt-1 border-t border-slate-100 text-[10px] space-y-0.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-slate-500 truncate max-w-[50px]">${order.furnitureType}:</span>
+                  <span class="text-slate-800 font-medium truncate max-w-[75px]" title="${order.furnitureMaterial}">${order.furnitureMaterial}</span>
+                </div>
+                <div class="flex items-center justify-between font-bold pt-0.5">
+                  <span class="text-slate-900">${total.toLocaleString()} ₾</span>
+                  <span class="${balance > 0 ? 'text-rose-600' : 'text-emerald-600'} text-[9px] font-bold">${balance > 0 ? 'ნაშთი: ' + balance.toLocaleString() + '₾' : 'გადახდილია'}</span>
+                </div>
+                <div class="flex items-center justify-between text-[9px] pt-0.5 border-t border-slate-100/80">
+                  <span class="text-orange-600 font-semibold">ხარჯი: ${expensesTotal.toLocaleString()} ₾</span>
+                  <span class="${paidProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-bold">მოგება: ${paidProfit.toLocaleString()} ₾</span>
+                </div>
+              </div>
+
+              <!-- Action Bar -->
+              <div class="mt-1.5 pt-1 border-t border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-0.5">
+                  <button onclick="sendWhatsApp('${order.id}')" title="WhatsApp" class="p-0.5 text-emerald-600 hover:bg-emerald-50 rounded">
+                    <i data-lucide="message-circle" class="w-3 h-3"></i>
+                  </button>
+                  <button onclick="openPrintModal('${order.id}')" title="ბეჭდვა" class="p-0.5 text-slate-400 hover:text-amber-600 hover:bg-amber-50 rounded">
+                    <i data-lucide="printer" class="w-3 h-3"></i>
+                  </button>
+                  <button onclick="openOrderModal('${order.id}')" title="რედაქტირება" class="p-0.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded">
+                    <i data-lucide="edit-3" class="w-3 h-3"></i>
+                  </button>
+                  <button onclick="deleteOrder('${order.id}')" title="წაშლა" class="p-0.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  </button>
+                </div>
+                
+                <div class="flex items-center">
+                  ${getStageNavButtons(order)}
+                </div>
+              </div>
+            `;
+            dropZone.appendChild(card);
+          });
+        }
+        board.appendChild(col);
+      });
+    }
+
+    function getStageNavButtons(order) {
+      const idx = STAGES.findIndex(s => s.id === order.stage);
+      let html = '';
+      if (idx > 0) {
+        const prev = STAGES[idx - 1];
+        html += `<button onclick="moveOrderStage('${order.id}', '${prev.id}')" title="დაბრუნება: ${prev.title}" class="p-0.5 text-slate-400 hover:text-slate-700 rounded">
+          <i data-lucide="chevron-left" class="w-3 h-3"></i>
+        </button>`;
+      }
+      if (idx < STAGES.length - 1) {
+        const next = STAGES[idx + 1];
+        html += `<button onclick="moveOrderStage('${order.id}', '${next.id}')" title="გადაყვანა: ${next.title}" class="p-0.5 text-amber-700 bg-amber-100 hover:bg-amber-200 rounded transition-colors ml-0.5">
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+        </button>`;
+      }
+      return html;
+    }
+
+    function handleDrop(e, newStage) {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text/plain');
+      if (id) moveOrderStage(id, newStage);
+    }
+
+    function moveOrderStage(orderId, newStage) {
+      const order = orders.find(o => o.id === orderId);
+      if (order) {
+        order.stage = newStage;
+        saveAllToStorage();
+        renderAll();
+      }
+    }
+
+    function renderList() {
+      const tbody = document.getElementById('listTableBody');
+      tbody.innerHTML = '';
+      const filtered = getFilteredOrders();
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="text-center py-6 text-slate-400">შეკვეთები არ მოიძებნა</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(order => {
+        const stageObj = STAGES.find(s => s.id === order.stage) || STAGES[0];
+        const total = Number(order.totalPrice) || 0;
+        const paid = Number(order.advancePaid) || 0;
+        const balance = total - paid;
+        const expensesTotal = getOrderExpensesTotal(order);
+        const profit = paid - expensesTotal;
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition-colors";
+        tr.innerHTML = `
+          <td class="px-3 py-2.5 font-semibold text-slate-800">
+            <span class="text-amber-700 font-bold">${order.id}</span>
+            <div class="text-[10px] text-slate-400 font-normal">${order.orderDate || '-'}</div>
+          </td>
+          <td class="px-3 py-2.5">
+            <div class="font-bold text-slate-800">${order.clientName}</div>
+            <div class="text-[11px] text-slate-500">${order.clientPhone}</div>
+          </td>
+          <td class="px-3 py-2.5">
+            <div class="font-medium text-slate-700">${order.furnitureType}</div>
+            <div class="text-[10px] text-slate-400 truncate max-w-[160px]">${order.furnitureMaterial}</div>
+          </td>
+          <td class="px-3 py-2.5 text-xs text-indigo-700 font-semibold">${order.assignedMaster || '-'}</td>
+          <td class="px-3 py-2.5">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${stageObj.countBg}">
+              ${stageObj.title}
+            </span>
+          </td>
+          <td class="px-3 py-2.5 font-bold text-slate-800">${total.toLocaleString()} ₾</td>
+          <td class="px-3 py-2.5 font-semibold text-emerald-600">${paid.toLocaleString()} ₾</td>
+          <td class="px-3 py-2.5 font-bold ${balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${balance.toLocaleString()} ₾</td>
+          <td class="px-3 py-2.5 font-semibold text-orange-600">${expensesTotal.toLocaleString()} ₾</td>
+          <td class="px-3 py-2.5 font-black ${profit >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${profit.toLocaleString()} ₾</td>
+          <td class="px-3 py-2.5 text-xs font-medium text-slate-600">${order.deadline || '-'}</td>
+          <td class="px-3 py-2.5 text-right">
+            <div class="flex items-center justify-end gap-1">
+              <button onclick="sendWhatsApp('${order.id}')" title="WhatsApp" class="p-1 text-emerald-600 hover:bg-emerald-50 rounded">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="openPrintModal('${order.id}')" title="ბეჭდვა" class="p-1 text-slate-400 hover:text-amber-600 rounded">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="openOrderModal('${order.id}')" title="რედაქტირება" class="p-1 text-slate-400 hover:text-blue-600 rounded">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteOrder('${order.id}')" title="წაშლა" class="p-1 text-slate-400 hover:text-rose-600 rounded">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 1-Click WhatsApp Messenger
+    function sendWhatsApp(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      const stageObj = STAGES.find(s => s.id === order.stage) || STAGES[0];
+      const balance = (Number(order.totalPrice) || 0) - (Number(order.advancePaid) || 0);
+      
+      // Clean phone number (add +995 if needed)
+      let phone = order.clientPhone.replace(/\D/g, '');
+      if (phone.length === 9) phone = '995' + phone;
+
+      const msg = `გამარჯობა ${order.clientName},\n\nგატყობინებთ, რომ თქვენი შეკვეთა #${order.id} (${order.furnitureType}) გადავიდა ეტაპზე: *${stageObj.title}*.\n\n📅 ჩაბარების ვადა: ${order.deadline || 'შეთანხმებით'}\n💰 დარჩენილი ნაშთი: ${balance.toLocaleString()} ₾.\n\nპატივისცემით, ავეჯის წარმოება.`;
+      
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    // Analytics Render
+    function renderAnalytics() {
+      const totalAmount = orders.reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+      const totalAdvance = orders.reduce((sum, o) => sum + (Number(o.advancePaid) || 0), 0);
+      const completedAmount = orders.filter(o => o.stage === 'completed').reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+      const activeAmount = totalAmount - completedAmount;
+      const pendingAmount = orders.reduce((sum, o) => {
+        const bal = (Number(o.totalPrice) || 0) - (Number(o.advancePaid) || 0);
+        return sum + (bal > 0 ? bal : 0);
+      }, 0);
+      const totalExpenses = orders.reduce((sum, o) => sum + getOrderExpensesTotal(o), 0);
+      const totalProfit = totalAdvance - totalExpenses;
+
+      document.getElementById('anTotalTurnover').textContent = totalAmount.toLocaleString() + ' ₾';
+      document.getElementById('anCompletedAmount').textContent = completedAmount.toLocaleString() + ' ₾';
+      document.getElementById('anActiveAmount').textContent = activeAmount.toLocaleString() + ' ₾';
+      document.getElementById('anPendingAmount').textContent = pendingAmount.toLocaleString() + ' ₾';
+      document.getElementById('anTotalExpenses').textContent = totalExpenses.toLocaleString() + ' ₾';
+      const anProfitEl = document.getElementById('anTotalProfit');
+      anProfitEl.textContent = totalProfit.toLocaleString() + ' ₾';
+      anProfitEl.className = `font-black ${totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      // Type Breakdown
+      const typeCounts = {};
+      orders.forEach(o => {
+        typeCounts[o.furnitureType] = (typeCounts[o.furnitureType] || 0) + 1;
+      });
+
+      const typesListEl = document.getElementById('analyticsTypesList');
+      typesListEl.innerHTML = '';
+      Object.keys(typeCounts).forEach(type => {
+        const count = typeCounts[type];
+        const pct = Math.round((count / (orders.length || 1)) * 100);
+        const item = document.createElement('div');
+        item.className = "space-y-1";
+        item.innerHTML = `
+          <div class="flex justify-between text-xs font-semibold text-slate-700">
+            <span>${type}</span>
+            <span>${count} შეკვეთა (${pct}%)</span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="bg-amber-500 h-2 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        typesListEl.appendChild(item);
+      });
+    }
+
+    // Order Modal Logic
+    function openOrderModal(orderId = null) {
+      const modal = document.getElementById('orderModal');
+      const form = document.getElementById('orderForm');
+      form.reset();
+      document.getElementById('newExpenseDesc').value = '';
+      document.getElementById('newExpenseAmount').value = '';
+
+      if (orderId) {
+        const order = orders.find(o => o.id === orderId);
+        if (order) {
+          document.getElementById('modalTitle').textContent = `შეკვეთის რედაქტირება — ${order.id}`;
+          document.getElementById('orderId').value = order.id;
+          document.getElementById('clientName').value = order.clientName;
+          document.getElementById('clientPhone').value = order.clientPhone;
+          document.getElementById('clientAddress').value = order.clientAddress || '';
+          document.getElementById('furnitureType').value = order.furnitureType;
+          document.getElementById('furnitureMaterial').value = order.furnitureMaterial;
+          document.getElementById('furnitureHardware').value = order.furnitureHardware || '';
+          document.getElementById('furnitureColor').value = order.furnitureColor || '';
+          document.getElementById('assignedMaster').value = order.assignedMaster || '';
+          document.getElementById('totalPrice').value = order.totalPrice;
+          document.getElementById('advancePaid').value = order.advancePaid || 0;
+          document.getElementById('orderStage').value = order.stage;
+          document.getElementById('orderDate').value = order.orderDate || '';
+          document.getElementById('orderDeadline').value = order.deadline || '';
+          document.getElementById('orderNotes').value = order.notes || '';
+          modalExpenses = Array.isArray(order.expenses) ? order.expenses.map(e => ({ ...e })) : [];
+          renderModalExpenses();
+          calculateBalance();
+        }
+      } else {
+        document.getElementById('modalTitle').textContent = 'ახალი შეკვეთის დამატება';
+        document.getElementById('orderId').value = '';
+        document.getElementById('orderDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('orderStage').value = 'measurement';
+        modalExpenses = [];
+        renderModalExpenses();
+        calculateBalance();
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+    }
+
+    // Modal Expenses Management
+    function handleExpenseKeydown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addExpenseRow();
+      }
+    }
+
+    function addExpenseRow() {
+      const descInput = document.getElementById('newExpenseDesc');
+      const amountInput = document.getElementById('newExpenseAmount');
+      const desc = descInput.value.trim();
+      const amount = Number(amountInput.value);
+
+      if (!desc || isNaN(amount) || amount <= 0) {
+        if (!desc) descInput.focus();
+        else amountInput.focus();
+        return;
+      }
+
+      modalExpenses.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        description: desc,
+        amount: amount
+      });
+
+      descInput.value = '';
+      amountInput.value = '';
+      descInput.focus();
+
+      renderModalExpenses();
+      calculateBalance();
+    }
+
+    function removeExpenseRow(expenseId) {
+      modalExpenses = modalExpenses.filter(e => e.id !== expenseId);
+      renderModalExpenses();
+      calculateBalance();
+    }
+
+    function updateExpenseItem(expenseId, field, value) {
+      const item = modalExpenses.find(e => e.id === expenseId);
+      if (!item) return;
+      if (field === 'amount') {
+        item.amount = Number(value) || 0;
+        calculateBalance();
+      } else {
+        item.description = value;
+      }
+    }
+
+    function renderModalExpenses() {
+      const listEl = document.getElementById('modalExpensesList');
+      const countEl = document.getElementById('modalExpensesCount');
+      countEl.textContent = `${modalExpenses.length} ხარჯი`;
+
+      if (modalExpenses.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-2 text-[11px] text-slate-400">ხარჯები ჯერ არ არის დამატებული</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      modalExpenses.forEach(item => {
+        const row = document.createElement('div');
+        row.className = "flex items-center gap-2 bg-white p-1.5 rounded-lg border border-slate-200";
+        row.innerHTML = `
+          <input type="text" value="${(item.description || '').replace(/"/g, '&quot;')}" oninput="updateExpenseItem(${item.id}, 'description', this.value)" class="flex-1 px-2 py-1 text-xs text-slate-700 bg-transparent border-b border-transparent focus:border-amber-400 focus:outline-none">
+          <div class="flex items-center gap-1">
+            <input type="number" min="0" step="0.01" value="${item.amount}" oninput="updateExpenseItem(${item.id}, 'amount', this.value)" class="w-24 px-2 py-1 text-xs font-bold text-orange-600 text-right bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-amber-500">
+            <span class="text-xs font-bold text-slate-500">₾</span>
+          </div>
+          <button type="button" onclick="removeExpenseRow(${item.id})" title="წაშლა" class="p-1 text-slate-400 hover:text-rose-600 rounded transition-colors">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        `;
+        listEl.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    function calculateBalance() {
+      const total = Number(document.getElementById('totalPrice').value) || 0;
+      const advance = Number(document.getElementById('advancePaid').value) || 0;
+      const balance = total - advance;
+      document.getElementById('balanceDue').value = balance.toLocaleString() + ' ₾';
+
+      const expensesSum = modalExpenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+      const paidProfit = advance - expensesSum;
+      const fullProfit = total - expensesSum;
+
+      document.getElementById('modalTotalExpenses').textContent = expensesSum.toLocaleString() + ' ₾';
+
+      const paidProfitEl = document.getElementById('modalPaidProfit');
+      paidProfitEl.textContent = paidProfit.toLocaleString() + ' ₾';
+      paidProfitEl.className = `text-sm font-black ${paidProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+
+      const fullProfitEl = document.getElementById('modalFullProfit');
+      fullProfitEl.textContent = fullProfit.toLocaleString() + ' ₾';
+      fullProfitEl.className = `text-sm font-black ${fullProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+    }
+
+    function saveOrder(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('orderId').value;
+      
+      // Auto-include any pending expense typed into the quick-add inputs
+      const pendingDesc = document.getElementById('newExpenseDesc').value.trim();
+      const pendingAmount = Number(document.getElementById('newExpenseAmount').value);
+      if (pendingDesc && !isNaN(pendingAmount) && pendingAmount > 0) {
+        modalExpenses.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          description: pendingDesc,
+          amount: pendingAmount
+        });
+      }
+
+      const orderData = {
+        id: orderId || `ORD-${Math.floor(100 + Math.random() * 900)}`,
+        clientName: document.getElementById('clientName').value.trim(),
+        clientPhone: document.getElementById('clientPhone').value.trim(),
+        clientAddress: document.getElementById('clientAddress').value.trim(),
+        furnitureType: document.getElementById('furnitureType').value,
+        furnitureMaterial: document.getElementById('furnitureMaterial').value.trim(),
+        furnitureHardware: document.getElementById('furnitureHardware').value.trim(),
+        furnitureColor: document.getElementById('furnitureColor').value.trim(),
+        assignedMaster: document.getElementById('assignedMaster').value.trim(),
+        totalPrice: Number(document.getElementById('totalPrice').value) || 0,
+        advancePaid: Number(document.getElementById('advancePaid').value) || 0,
+        expenses: modalExpenses.map(item => ({ ...item })),
+        stage: document.getElementById('orderStage').value,
+        orderDate: document.getElementById('orderDate').value,
+        deadline: document.getElementById('orderDeadline').value,
+        notes: document.getElementById('orderNotes').value.trim()
+      };
+
+      if (orderId) {
+        const idx = orders.findIndex(o => o.id === orderId);
+        if (idx !== -1) orders[idx] = orderData;
+      } else {
+        orders.unshift(orderData);
+      }
+
+      saveAllToStorage();
+      closeOrderModal();
+      renderAll();
+    }
+
+    function deleteOrder(orderId) {
+      if (confirm(`დარწმუნებული ხართ, რომ გსურთ შეკვეთის #${orderId} წაშლა?`)) {
+        orders = orders.filter(o => o.id !== orderId);
+        saveAllToStorage();
+        renderAll();
+      }
+    }
+
+    // Print & Act of Acceptance
+    function openPrintModal(orderId) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      currentPrintOrder = order;
+
+      const balance = (Number(order.totalPrice) || 0) - (Number(order.advancePaid) || 0);
+
+      document.getElementById('invNumber').textContent = `#${order.id}`;
+      document.getElementById('invDate').textContent = `თარიღი: ${order.orderDate || new Date().toISOString().split('T')[0]}`;
+      document.getElementById('invClientName').textContent = order.clientName;
+      document.getElementById('actClientName').textContent = order.clientName;
+      document.getElementById('invClientPhone').textContent = `ტელ: ${order.clientPhone}`;
+      document.getElementById('invClientAddress').textContent = `მისამართი: ${order.clientAddress || 'მითითებული არ არის'}`;
+      document.getElementById('invFurnitureType').textContent = `ავეჯი: ${order.furnitureType}`;
+      document.getElementById('invMaterial').textContent = `მასალა: ${order.furnitureMaterial}`;
+      document.getElementById('invHardware').textContent = `ფურნიტურა: ${order.furnitureHardware || 'სტანდარტული'}`;
+      document.getElementById('invMaster').textContent = `პასუხისმგებელი: ${order.assignedMaster || 'საამქრო'}`;
+      document.getElementById('invDeadline').textContent = `ჩაბარების ვადა: ${order.deadline || 'შეთანხმებით'}`;
+
+      document.getElementById('invTableItem').textContent = `${order.furnitureType} — დამზადება და მონტაჟი`;
+      document.getElementById('invTableNotes').textContent = order.notes ? `დეტალები: ${order.notes}` : `მასალა: ${order.furnitureMaterial}`;
+      document.getElementById('invTableTotal').textContent = `${(Number(order.totalPrice) || 0).toLocaleString('en-US', {minimumFractionDigits: 2})} ₾`;
+
+      document.getElementById('invSummaryTotal').textContent = `${(Number(order.totalPrice) || 0).toLocaleString('en-US', {minimumFractionDigits: 2})} ₾`;
+      document.getElementById('invSummaryAdvance').textContent = `${(Number(order.advancePaid) || 0).toLocaleString('en-US', {minimumFractionDigits: 2})} ₾`;
+      document.getElementById('invSummaryBalance').textContent = `${balance.toLocaleString('en-US', {minimumFractionDigits: 2})} ₾`;
+
+      setPrintMode('invoice');
+      document.getElementById('printModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModal').classList.add('hidden');
+    }
+
+    function setPrintMode(mode) {
+      currentPrintMode = mode;
+      const invContent = document.getElementById('printInvoiceContent');
+      const actContent = document.getElementById('printActContent');
+      const docTitle = document.getElementById('printDocTitle');
+      const invBtn = document.getElementById('printModeInvBtn');
+      const actBtn = document.getElementById('printModeActBtn');
+
+      if (mode === 'invoice') {
+        invContent.classList.remove('hidden');
+        actContent.classList.add('hidden');
+        docTitle.textContent = "შეკვეთის ბარათი / ხარჯთაღრიცხვა";
+        invBtn.className = "px-3 py-1 bg-white border border-slate-300 font-bold text-xs rounded-lg text-slate-800 shadow-sm";
+        actBtn.className = "px-3 py-1 hover:bg-white border border-transparent font-medium text-xs rounded-lg text-slate-600";
+      } else {
+        invContent.classList.add('hidden');
+        actContent.classList.remove('hidden');
+        docTitle.textContent = "მიღება-ჩაბარების აქტი & გარანტია";
+        actBtn.className = "px-3 py-1 bg-white border border-slate-300 font-bold text-xs rounded-lg text-slate-800 shadow-sm";
+        invBtn.className = "px-3 py-1 hover:bg-white border border-transparent font-medium text-xs rounded-lg text-slate-600";
+      }
+    }
+
+    // Export / Import JSON Backup
+    function exportData() {
+      const fullBackup = {
+        orders,
+        exportedAt: new Date().toISOString()
+      };
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullBackup, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `furniture_crm_backup_${new Date().toISOString().split('T')[0]}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported.orders && Array.isArray(imported.orders)) {
+            orders = imported.orders;
+          } else if (Array.isArray(imported)) {
+            orders = imported;
+          }
+          saveAllToStorage();
+          renderAll();
+          alert("მონაცემები წარმატებით განახლდა!");
+        } catch (err) {
+          alert("შეცდომა ფაილის წაკითხვისას: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // PWA Install & Service Worker
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    async function installPWA() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredPrompt = null;
+        }
+        return;
+      }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        alert("iPhone / iPad-ზე დასაყენებლად:\n1. გახსენით Safari ბრაუზერში\n2. დააჭირეთ ქვედა Share ღილაკს (კვადრატი ისრით)\n3. აირჩიეთ 'Add to Home Screen' (მთავარ ეკრანზე დამატება)");
+      } else {
+        alert("Android ტელეფონზე აპლიკაციად დასაყენებლად:\n1. გახსენით საიტი Chrome ბრაუზერში (HTTPS ან localhost მისამართზე)\n2. დააჭირეთ ზედა მარჯვენა მენიუს (⋮)\n3. აირჩიეთ 'Add to Home screen' / 'Install app'");
+      }
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Init App on load
+    window.addEventListener('DOMContentLoaded', () => {
+      init();
+    });
+  </script>
+</body>
+</html>

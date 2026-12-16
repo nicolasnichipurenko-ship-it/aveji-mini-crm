@@ -1,0 +1,25 @@
+{
+  "name": "ავეჯის წარმოება — Mini CRM",
+  "short_name": "ავეჯი CRM",
+  "description": "ლამინატის და MDF ავეჯის წარმოების შეკვეთების, ხარჯების და მოგების მართვის სისტემა",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#17100b",
+  "background_color": "#f1f5f9",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
