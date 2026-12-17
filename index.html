@@ -160,6 +160,12 @@
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-1 sm:gap-2">
+          <!-- Cloud Sync Status / Refresh -->
+          <button id="syncBtn" onclick="syncFromCloud(true)" title="ღრუბლოვანი სინქრონიზაცია" class="p-1.5 sm:px-2 sm:py-1.5 text-emerald-400 hover:text-white bg-wood-900 hover:bg-wood-800 border border-emerald-500/30 rounded-lg transition-colors flex items-center gap-1 text-[11px] font-bold">
+            <i id="syncIcon" data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span id="syncText" class="hidden md:inline">სინქრ.</span>
+          </button>
+
           <!-- Install PWA Button -->
           <button id="installAppBtn" onclick="installPWA()" title="აპლიკაციად დაყენება ტელეფონში" class="p-1.5 sm:px-2.5 sm:py-1.5 text-amber-300 hover:text-white bg-wood-900 hover:bg-wood-800 border border-amber-500/40 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
@@ -1007,7 +1013,80 @@
       return order.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
     }
 
-    // Initialization
+    // Initialization & Cloud Sync (Firebase Realtime Database)
+    const FIREBASE_DB_URL = 'https://bravo-design-crm-default-rtdb.firebaseio.com';
+    const VAULT_KEY_STORAGE = 'bravo_crm_vault_key_v1';
+    let isSyncing = false;
+
+    function getVaultKey() {
+      return sessionStorage.getItem(VAULT_KEY_STORAGE) || localStorage.getItem(VAULT_KEY_STORAGE) || '';
+    }
+
+    function setSyncStatus(state, text) {
+      const btn = document.getElementById('syncBtn');
+      const icon = document.getElementById('syncIcon');
+      const txt = document.getElementById('syncText');
+      if (!btn || !icon || !txt) return;
+      txt.textContent = text;
+      if (state === 'syncing') {
+        btn.className = "p-1.5 sm:px-2 sm:py-1.5 text-amber-300 bg-wood-900 border border-amber-500/40 rounded-lg transition-colors flex items-center gap-1 text-[11px] font-bold";
+        icon.classList.add('animate-spin');
+      } else if (state === 'error') {
+        btn.className = "p-1.5 sm:px-2 sm:py-1.5 text-rose-400 bg-wood-900 border border-rose-500/40 rounded-lg transition-colors flex items-center gap-1 text-[11px] font-bold";
+        icon.classList.remove('animate-spin');
+      } else {
+        btn.className = "p-1.5 sm:px-2 sm:py-1.5 text-emerald-400 hover:text-white bg-wood-900 hover:bg-wood-800 border border-emerald-500/30 rounded-lg transition-colors flex items-center gap-1 text-[11px] font-bold";
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    async function syncFromCloud(manual = false) {
+      const vaultKey = getVaultKey();
+      if (!vaultKey || isSyncing) return;
+      isSyncing = true;
+      setSyncStatus('syncing', 'სინქრ...');
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/vault/${vaultKey}.json`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.orders)) {
+          orders = data.orders;
+          localStorage.setItem('furniture_crm_orders', JSON.stringify(orders));
+          renderAll();
+        } else if (Array.isArray(data)) {
+          orders = data;
+          localStorage.setItem('furniture_crm_orders', JSON.stringify(orders));
+          renderAll();
+        } else if (data === null) {
+          // First time: push local orders to initialize shared cloud vault
+          await syncToCloud();
+        }
+        setSyncStatus('ok', 'სინქრ.');
+      } catch (err) {
+        setSyncStatus('error', 'ოფლაინ');
+        if (manual) alert('სინქრონიზაცია ვერ მოხერხდა (შეამოწმეთ ინტერნეტი).');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function syncToCloud(customKey = null) {
+      const vaultKey = customKey || getVaultKey();
+      if (!vaultKey) return;
+      setSyncStatus('syncing', 'ინახება...');
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/vault/${vaultKey}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ orders, updatedAt: Date.now() })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncStatus('ok', 'სინქრ.');
+      } catch (err) {
+        setSyncStatus('error', 'ოფლაინ');
+      }
+    }
+
     function init() {
       const savedOrders = localStorage.getItem('furniture_crm_orders');
       orders = savedOrders ? JSON.parse(savedOrders) : [...DEFAULT_ORDERS];
@@ -1016,6 +1095,7 @@
 
     function saveAllToStorage() {
       localStorage.setItem('furniture_crm_orders', JSON.stringify(orders));
+      syncToCloud();
     }
 
     let mobileStageFilter = 'all';
@@ -1994,9 +2074,11 @@
 
     async function checkAuthOnLoad() {
       await getStoredPassHash();
-      const isUnlocked = sessionStorage.getItem('bravo_crm_unlocked') === '1' || localStorage.getItem('bravo_crm_remembered') === '1';
+      const hasVaultKey = Boolean(getVaultKey());
+      const isUnlocked = hasVaultKey && (sessionStorage.getItem('bravo_crm_unlocked') === '1' || localStorage.getItem('bravo_crm_remembered') === '1');
       if (isUnlocked) {
         document.getElementById('lockScreen').classList.add('hidden');
+        syncFromCloud();
       } else {
         document.getElementById('lockScreen').classList.remove('hidden');
       }
@@ -2006,19 +2088,25 @@
       e.preventDefault();
       const input = document.getElementById('lockPasswordInput');
       const err = document.getElementById('lockErrorMsg');
-      const enteredHash = await hashPassword(input.value);
+      const rawPass = input.value;
+      const enteredHash = await hashPassword(rawPass);
       const storedHash = await getStoredPassHash();
 
       if (enteredHash === storedHash) {
         err.classList.add('hidden');
+        const vaultKey = await hashPassword('bravo_vault_salt_2026_' + rawPass);
         sessionStorage.setItem('bravo_crm_unlocked', '1');
+        sessionStorage.setItem(VAULT_KEY_STORAGE, vaultKey);
         if (document.getElementById('rememberDeviceCheck').checked) {
           localStorage.setItem('bravo_crm_remembered', '1');
+          localStorage.setItem(VAULT_KEY_STORAGE, vaultKey);
         } else {
           localStorage.removeItem('bravo_crm_remembered');
+          localStorage.removeItem(VAULT_KEY_STORAGE);
         }
         input.value = '';
         document.getElementById('lockScreen').classList.add('hidden');
+        syncFromCloud();
       } else {
         err.classList.remove('hidden');
         input.focus();
@@ -2028,7 +2116,9 @@
 
     function lockApp() {
       sessionStorage.removeItem('bravo_crm_unlocked');
+      sessionStorage.removeItem(VAULT_KEY_STORAGE);
       localStorage.removeItem('bravo_crm_remembered');
+      localStorage.removeItem(VAULT_KEY_STORAGE);
       document.getElementById('lockErrorMsg').classList.add('hidden');
       document.getElementById('lockPasswordInput').value = '';
       document.getElementById('lockScreen').classList.remove('hidden');
@@ -2078,17 +2168,35 @@
       }
 
       const newHash = await hashPassword(newPass);
+      const newVaultKey = await hashPassword('bravo_vault_salt_2026_' + newPass);
+      await syncToCloud(newVaultKey);
       localStorage.setItem(PASS_STORAGE_KEY, newHash);
+      sessionStorage.setItem(VAULT_KEY_STORAGE, newVaultKey);
+      if (localStorage.getItem('bravo_crm_remembered') === '1') {
+        localStorage.setItem(VAULT_KEY_STORAGE, newVaultKey);
+      }
       msgEl.textContent = 'პაროლი წარმატებით შეიცვალა!';
       msgEl.className = 'text-xs font-bold text-emerald-600';
       msgEl.classList.remove('hidden');
       setTimeout(() => closePasswordModal(), 1000);
     }
 
+    // Auto-sync when returning to app or every 25s
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && getVaultKey()) {
+        syncFromCloud();
+      }
+    });
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && getVaultKey()) {
+        syncFromCloud();
+      }
+    }, 25000);
+
     // Init App on load
     window.addEventListener('DOMContentLoaded', () => {
-      checkAuthOnLoad();
       init();
+      checkAuthOnLoad();
     });
   </script>
 </body>
