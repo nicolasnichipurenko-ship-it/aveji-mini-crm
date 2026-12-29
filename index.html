@@ -724,17 +724,6 @@
             <h3 class="text-xs uppercase font-bold text-slate-500 tracking-wider">2. დეტალის დამატება (სმ-ში)</h3>
 
             <form onsubmit="addCuttingPart(event)" class="space-y-2">
-              <div class="grid grid-cols-12 gap-2">
-                <div class="col-span-6">
-                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">დასახელება</label>
-                  <input type="text" id="cutPartName" placeholder="მაგ. გვერდი / თარო" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                </div>
-                <div class="col-span-6">
-                  <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">წიბო (არასავალდ.)</label>
-                  <input type="text" id="cutPartEdge" placeholder="მაგ. 1 გრძ. 1 განი" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                </div>
-              </div>
-
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">სიგრძე (სმ) *</label>
@@ -773,10 +762,9 @@
               <table class="w-full text-left text-xs text-slate-600">
                 <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200 sticky top-0">
                   <tr>
-                    <th class="px-2 py-1.5">დეტალი</th>
+                    <th class="px-2 py-1.5">#</th>
                     <th class="px-2 py-1.5">ზომა (სმ)</th>
-                    <th class="px-2 py-1.5">ც.</th>
-                    <th class="px-2 py-1.5">წიბო</th>
+                    <th class="px-2 py-1.5">ცალი</th>
                     <th class="px-2 py-1.5 text-right"></th>
                   </tr>
                 </thead>
@@ -3093,8 +3081,6 @@
 
     function addCuttingPart(e) {
       e.preventDefault();
-      const name = document.getElementById('cutPartName').value.trim() || `დეტალი #${cuttingParts.length + 1}`;
-      const edge = document.getElementById('cutPartEdge').value.trim();
       const len = Number(document.getElementById('cutPartLen').value) || 0;
       const wid = Number(document.getElementById('cutPartWid').value) || 0;
       const qty = Math.max(1, parseInt(document.getElementById('cutPartQty').value, 10) || 1);
@@ -3104,20 +3090,16 @@
 
       cuttingParts.push({
         id: Date.now() + Math.floor(Math.random() * 1000),
-        name,
-        edge,
         len,
         wid,
         qty,
         canRotate
       });
 
-      document.getElementById('cutPartName').value = '';
-      document.getElementById('cutPartEdge').value = '';
       document.getElementById('cutPartLen').value = '';
       document.getElementById('cutPartWid').value = '';
       document.getElementById('cutPartQty').value = '1';
-      document.getElementById('cutPartName').focus();
+      document.getElementById('cutPartLen').focus();
 
       saveCuttingState();
       renderCuttingParts();
@@ -3153,19 +3135,18 @@
       badge.textContent = `${totalQty} ცალი`;
 
       if (cuttingParts.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-slate-400">დაამატეთ დეტალები სმ-ში განშლის სანახავად</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-slate-400">დაამატეთ დეტალები სმ-ში განშლის სანახავად</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = cuttingParts.map(p => `
+      tbody.innerHTML = cuttingParts.map((p, idx) => `
         <tr class="hover:bg-slate-50">
-          <td class="px-2 py-1.5 font-semibold text-slate-800">
-            ${p.name}
+          <td class="px-2 py-1.5 text-slate-400 font-semibold">
+            #${idx + 1}
             ${p.canRotate ? '' : '<span class="text-[9px] text-amber-700 bg-amber-50 px-1 rounded ml-1">ფიქს.</span>'}
           </td>
           <td class="px-2 py-1.5 font-bold text-slate-900 whitespace-nowrap">${p.len} × ${p.wid}</td>
           <td class="px-2 py-1.5 font-bold text-amber-700">${p.qty}</td>
-          <td class="px-2 py-1.5 text-[10px] text-slate-500">${p.edge || '-'}</td>
           <td class="px-2 py-1.5 text-right">
             <button onclick="deleteCuttingPart(${p.id})" class="p-1 text-slate-400 hover:text-rose-600 rounded">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -3339,15 +3320,14 @@
         const sheetEff = ((sheetUsed / (sheetLen * sheetWid)) * 100).toFixed(1);
 
         const rectsSvg = sheet.placed.map(p => {
-          const fontSize = Math.max(3.5, Math.min(8, Math.min(p.w, p.h) * 0.24));
-          const showText = p.w >= 12 && p.h >= 10;
+          const fontSize = Math.max(3.5, Math.min(8.5, Math.min(p.w, p.h) * 0.28));
+          const showText = p.w >= 11 && p.h >= 8;
           const dimText = `${p.w}×${p.h}${p.rotated ? ' ↻' : ''}`;
           return `
             <g>
               <rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" fill="#f59e0b" fill-opacity="0.28" stroke="#78350f" stroke-width="0.6" />
               ${showText ? `
-                <text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 - (fontSize * 0.35)}" text-anchor="middle" dominant-baseline="middle" font-size="${fontSize}" font-weight="700" fill="#1e293b">${dimText}</text>
-                <text x="${p.x + p.w / 2}" y="${p.y + p.h / 2 + (fontSize * 0.85)}" text-anchor="middle" dominant-baseline="middle" font-size="${fontSize * 0.78}" font-weight="500" fill="#475569">${(p.name || '').slice(0, 14)}</text>
+                <text x="${p.x + p.w / 2}" y="${p.y + p.h / 2}" text-anchor="middle" dominant-baseline="middle" font-size="${fontSize}" font-weight="700" fill="#1e293b">${dimText}</text>
               ` : ''}
             </g>
           `;
