@@ -152,6 +152,10 @@
             <i data-lucide="hard-hat" class="w-3.5 h-3.5"></i>
             ხელოსნები
           </button>
+          <button onclick="switchTab('expenses')" id="tabBtn-expenses" class="px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
+            <i data-lucide="wallet-cards" class="w-3.5 h-3.5"></i>
+            სხვა ხარჯები
+          </button>
           <button onclick="switchTab('analytics')" id="tabBtn-analytics" class="px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white">
             <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
             ანალიტიკა
@@ -430,11 +434,15 @@
               <span id="anPendingAmount" class="font-bold text-rose-400">0 ₾</span>
             </div>
             <div class="flex justify-between items-center text-slate-300 pt-2 border-t border-wood-800/80">
-              <span>ჯამური ხარჯი:</span>
+              <span>შეკვეთების ხარჯი:</span>
               <span id="anTotalExpenses" class="font-bold text-orange-400">0 ₾</span>
             </div>
-            <div class="flex justify-between items-center text-slate-100 text-sm font-bold">
-              <span>სუფთა მოგება:</span>
+            <div class="flex justify-between items-center text-slate-300">
+              <span>სხვა ხარჯები (იჯარა/საწვავი...):</span>
+              <span id="anOtherExpenses" class="font-bold text-amber-300">0 ₾</span>
+            </div>
+            <div class="flex justify-between items-center text-slate-100 text-sm font-bold pt-1 border-t border-wood-800/60">
+              <span>წმინდა მოგება:</span>
               <span id="anTotalProfit" class="font-black text-emerald-400">0 ₾</span>
             </div>
           </div>
@@ -520,26 +528,142 @@
 
     </div>
 
+    <!-- ========================================== -->
+    <!-- TAB 4: OTHER / OVERHEAD EXPENSES          -->
+    <!-- ========================================== -->
+    <div id="tabContent-expenses" class="hidden flex-1 overflow-y-auto custom-scroll flex flex-col gap-4 pb-6">
+
+      <!-- Top Banner -->
+      <div class="bg-white rounded-xl p-4 shadow-xs border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
+            <i data-lucide="wallet-cards" class="w-5 h-5 text-amber-600"></i>
+            სხვა ხარჯები (იჯარა, საწვავი, რეკლამა, კომუნალური...)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">საამქროს საერთო ხარჯების აღრიცხვა, რომლებიც ავტომატურად აისახება საერთო წმინდა მოგებაზე.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="month" id="otherExpMonthFilter" onchange="renderOtherExpenses()" class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-slate-700">
+          <button onclick="document.getElementById('otherExpMonthFilter').value=''; renderOtherExpenses();" class="px-2.5 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg text-slate-600 font-medium">ყველა</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500">ნაჩვენები პერიოდის ხარჯი</span>
+          <h3 id="otherExpFilteredTotal" class="text-xl font-black text-orange-600 mt-0.5">0 ₾</h3>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500">სულ ჩანაწერები</span>
+          <h3 id="otherExpAllTimeTotal" class="text-xl font-black text-slate-800 mt-0.5">0 ₾</h3>
+        </div>
+        <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200 col-span-2 sm:col-span-1">
+          <span class="text-[11px] font-semibold text-slate-500">ყველაზე დიდი ხარჯი</span>
+          <h3 id="otherExpTopCategory" class="text-sm font-black text-amber-700 mt-1 truncate">-</h3>
+        </div>
+      </div>
+
+      <!-- Grid: Add Form + Breakdown + List -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- Left: Add Form & Category Breakdown -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-xl p-4 shadow-xs border border-slate-200 space-y-3">
+            <h3 class="text-xs uppercase font-bold text-slate-500 tracking-wider">ახალი ხარჯის დამატება</h3>
+
+            <!-- Quick Category Chips -->
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setOtherExpensePreset('საწვავი')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">⛽ საწვავი</button>
+              <button type="button" onclick="setOtherExpensePreset('საამქროს იჯარა')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">🏢 იჯარა</button>
+              <button type="button" onclick="setOtherExpensePreset('რეკლამა')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">📢 რეკლამა</button>
+              <button type="button" onclick="setOtherExpensePreset('კომუნალური (დენი/წყალი)')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">⚡ კომუნალური</button>
+              <button type="button" onclick="setOtherExpensePreset('ინსტრუმენტები / სახარჯი')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">🔧 ინსტრუმენტები</button>
+              <button type="button" onclick="setOtherExpensePreset('ტრანსპორტი / სერვისი')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">🚚 სერვისი</button>
+              <button type="button" onclick="setOtherExpensePreset('ინტერნეტი / კავშირი')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">📞 ინტერნეტი</button>
+              <button type="button" onclick="setOtherExpensePreset('გადასახადები / ბუღალტერია')" class="px-2.5 py-1 bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-full text-[11px] font-semibold text-slate-700">🧾 გადასახადები</button>
+            </div>
+
+            <form onsubmit="addOtherExpense(event)" class="space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">კატეგორია *</label>
+                <input type="text" id="otherExpCategoryInput" required placeholder="მაგ. საწვავი, იჯარა, რეკლამა..." class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">თანხა (₾) *</label>
+                  <input type="number" inputmode="decimal" min="0" step="0.01" id="otherExpAmountInput" required placeholder="0" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-orange-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">თარიღი</label>
+                  <input type="date" id="otherExpDateInput" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">შენიშვნა (არასავალდებულო)</label>
+                <input type="text" id="otherExpNoteInput" placeholder="მაგ. დეკემბრის იჯარა / FB ბუსტი..." class="w-full p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs">
+              </div>
+              <button type="submit" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-wood-950 font-bold text-xs rounded-lg shadow-xs flex items-center justify-center gap-1.5 transition-all">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                ხარჯის დამატება
+              </button>
+            </form>
+          </div>
+
+          <!-- Category Breakdown -->
+          <div class="bg-white rounded-xl p-4 shadow-xs border border-slate-200 space-y-2.5">
+            <h3 class="text-xs uppercase font-bold text-slate-500 tracking-wider">კატეგორიების მიხედვით</h3>
+            <div id="otherExpBreakdown" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Right: Expenses History List -->
+        <div class="lg:col-span-7 bg-white rounded-xl p-4 shadow-xs border border-slate-200 flex flex-col">
+          <h3 class="text-xs uppercase font-bold text-slate-500 tracking-wider mb-3">ხარჯების ისტორია</h3>
+          <div class="overflow-x-auto custom-scroll flex-1">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-2.5 py-2">თარიღი</th>
+                  <th class="px-2.5 py-2">კატეგორია</th>
+                  <th class="px-2.5 py-2">შენიშვნა</th>
+                  <th class="px-2.5 py-2">თანხა</th>
+                  <th class="px-2.5 py-2 text-right"></th>
+                </tr>
+              </thead>
+              <tbody id="otherExpTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
   </main>
 
   <!-- MOBILE FIXED BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-wood-950 text-white border-t border-wood-800 md:hidden flex items-center justify-around py-1.5 px-2 shadow-2xl">
-    <button onclick="switchTab('orders')" id="bTabBtn-orders" class="flex flex-col items-center gap-0.5 px-2.5 py-1 text-amber-400 font-bold text-[10px]">
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-wood-950 text-white border-t border-wood-800 md:hidden flex items-center justify-around py-1.5 px-1 shadow-2xl">
+    <button onclick="switchTab('orders')" id="bTabBtn-orders" class="flex flex-col items-center gap-0.5 px-2 py-1 text-amber-400 font-bold text-[10px]">
       <i data-lucide="layout-kanban" class="w-4 h-4"></i>
       <span>შეკვეთები</span>
     </button>
 
-    <button onclick="switchTab('masters')" id="bTabBtn-masters" class="flex flex-col items-center gap-0.5 px-2.5 py-1 text-slate-300 font-medium text-[10px]">
+    <button onclick="switchTab('masters')" id="bTabBtn-masters" class="flex flex-col items-center gap-0.5 px-2 py-1 text-slate-300 font-medium text-[10px]">
       <i data-lucide="hard-hat" class="w-4 h-4"></i>
       <span>ხელოსნები</span>
     </button>
 
-    <button onclick="openOrderModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 text-wood-950 font-black px-4 py-2 rounded-full shadow-lg flex items-center gap-1 text-xs -mt-5 border-2 border-wood-950">
+    <button onclick="openOrderModal()" class="bg-gradient-to-r from-amber-500 to-amber-600 text-wood-950 font-black px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1 text-xs -mt-5 border-2 border-wood-950">
       <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-      <span>ახალი</span>
     </button>
 
-    <button onclick="switchTab('analytics')" id="bTabBtn-analytics" class="flex flex-col items-center gap-0.5 px-2.5 py-1 text-slate-300 font-medium text-[10px]">
+    <button onclick="switchTab('expenses')" id="bTabBtn-expenses" class="flex flex-col items-center gap-0.5 px-2 py-1 text-slate-300 font-medium text-[10px]">
+      <i data-lucide="wallet-cards" class="w-4 h-4"></i>
+      <span>ხარჯები</span>
+    </button>
+
+    <button onclick="switchTab('analytics')" id="bTabBtn-analytics" class="flex flex-col items-center gap-0.5 px-2 py-1 text-slate-300 font-medium text-[10px]">
       <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
       <span>ანალიტიკა</span>
     </button>
@@ -999,6 +1123,10 @@
             <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
             დააგვიანა
           </button>
+          <button type="button" onclick="setAttendanceStatus('early')" class="w-full py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 rounded-lg text-xs font-bold flex items-center justify-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            ადრე წავიდა
+          </button>
           <button type="button" onclick="setAttendanceStatus('absent')" class="w-full py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 rounded-lg text-xs font-bold flex items-center justify-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
             არ უმუშავია (გააცდინა)
@@ -1134,6 +1262,7 @@
     // State
     let orders = [];
     let masters = [];
+    let otherExpenses = [];
     let selectedMasterId = null;
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
@@ -1196,6 +1325,10 @@
               selectedMasterId = masters[0].id;
             }
           }
+          if (Array.isArray(data.otherExpenses)) {
+            otherExpenses = data.otherExpenses;
+            localStorage.setItem('bravo_crm_other_expenses', JSON.stringify(otherExpenses));
+          }
           renderAll();
         } else if (Array.isArray(data)) {
           orders = data;
@@ -1222,7 +1355,7 @@
         const res = await fetch(`${FIREBASE_DB_URL}/vault/${vaultKey}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ orders, masters, updatedAt: Date.now() })
+          body: JSON.stringify({ orders, masters, otherExpenses, updatedAt: Date.now() })
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         setSyncStatus('ok', 'სინქრ.');
@@ -1237,12 +1370,17 @@
       const savedMasters = localStorage.getItem('bravo_crm_masters');
       masters = savedMasters ? JSON.parse(savedMasters) : [];
       if (masters.length > 0) selectedMasterId = masters[0].id;
+      const savedOtherExp = localStorage.getItem('bravo_crm_other_expenses');
+      otherExpenses = savedOtherExp ? JSON.parse(savedOtherExp) : [];
+      const expDateEl = document.getElementById('otherExpDateInput');
+      if (expDateEl) expDateEl.value = new Date().toISOString().split('T')[0];
       renderAll();
     }
 
     function saveAllToStorage() {
       localStorage.setItem('furniture_crm_orders', JSON.stringify(orders));
       localStorage.setItem('bravo_crm_masters', JSON.stringify(masters));
+      localStorage.setItem('bravo_crm_other_expenses', JSON.stringify(otherExpenses));
       syncToCloud();
     }
 
@@ -1277,7 +1415,7 @@
     // Switch Top Tabs
     function switchTab(tabId) {
       currentTab = tabId;
-      const tabs = ['orders', 'masters', 'analytics'];
+      const tabs = ['orders', 'masters', 'expenses', 'analytics'];
       
       tabs.forEach(t => {
         const content = document.getElementById(`tabContent-${t}`);
@@ -1287,11 +1425,11 @@
         if (t === tabId) {
           content.classList.remove('hidden');
           if (btn) btn.className = "px-3 py-1 rounded-md text-xs font-bold transition-all flex items-center gap-1.5 bg-amber-500 text-wood-950 shadow";
-          if (bBtn) bBtn.className = "flex flex-col items-center gap-0.5 px-2.5 py-1 text-amber-400 font-bold text-[10px]";
+          if (bBtn) bBtn.className = "flex flex-col items-center gap-0.5 px-2 py-1 text-amber-400 font-bold text-[10px]";
         } else {
           content.classList.add('hidden');
           if (btn) btn.className = "px-3 py-1 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 text-slate-300 hover:text-white";
-          if (bBtn) bBtn.className = "flex flex-col items-center gap-0.5 px-2.5 py-1 text-slate-300 font-medium text-[10px]";
+          if (bBtn) bBtn.className = "flex flex-col items-center gap-0.5 px-2 py-1 text-slate-300 font-medium text-[10px]";
         }
       });
 
@@ -1332,6 +1470,7 @@
       renderStats();
       renderOrdersView();
       renderMasters();
+      renderOtherExpenses();
       renderAnalytics();
       lucide.createIcons();
     }
@@ -1822,13 +1961,16 @@
         return sum + (bal > 0 ? bal : 0);
       }, 0);
       const totalExpenses = orders.reduce((sum, o) => sum + getOrderExpensesTotal(o), 0);
-      const totalProfit = totalAdvance - totalExpenses;
+      const totalOtherExp = otherExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const totalProfit = totalAdvance - totalExpenses - totalOtherExp;
 
       document.getElementById('anTotalTurnover').textContent = totalAmount.toLocaleString() + ' ₾';
       document.getElementById('anCompletedAmount').textContent = completedAmount.toLocaleString() + ' ₾';
       document.getElementById('anActiveAmount').textContent = activeAmount.toLocaleString() + ' ₾';
       document.getElementById('anPendingAmount').textContent = pendingAmount.toLocaleString() + ' ₾';
       document.getElementById('anTotalExpenses').textContent = totalExpenses.toLocaleString() + ' ₾';
+      const anOtherEl = document.getElementById('anOtherExpenses');
+      if (anOtherEl) anOtherEl.textContent = totalOtherExp.toLocaleString() + ' ₾';
       const anProfitEl = document.getElementById('anTotalProfit');
       anProfitEl.textContent = totalProfit.toLocaleString() + ' ₾';
       anProfitEl.className = `font-black ${totalProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
@@ -2128,6 +2270,7 @@
       const fullBackup = {
         orders,
         masters,
+        otherExpenses,
         exportedAt: new Date().toISOString()
       };
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullBackup, null, 2));
@@ -2152,6 +2295,9 @@
             if (Array.isArray(imported.masters)) {
               masters = imported.masters;
               selectedMasterId = masters.length > 0 ? masters[0].id : null;
+            }
+            if (Array.isArray(imported.otherExpenses)) {
+              otherExpenses = imported.otherExpenses;
             }
           } else if (Array.isArray(imported)) {
             orders = imported;
@@ -2419,17 +2565,10 @@
       let orderOptions = orders.map(o => `<option value="${o.id} — ${o.clientName} (${o.furnitureType})">${o.id} — ${o.clientName} (${o.furnitureType})</option>`).join('');
       orderOptions += `<option value="__custom__">+ სხვა / ხელით ჩაწერა</option>`;
 
-      // Calendar computations
+      // Calendar computations (Mon-Sat auto-green by default; Sunday = rest)
       const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
       const attMap = m.attendance || {};
-      let presentCnt = 0, lateCnt = 0, absentCnt = 0;
-      Object.keys(attMap).forEach(d => {
-        if (d.startsWith(monthPrefix)) {
-          if (attMap[d].status === 'present') presentCnt++;
-          else if (attMap[d].status === 'late') lateCnt++;
-          else if (attMap[d].status === 'absent') absentCnt++;
-        }
-      });
+      let presentCnt = 0, lateCnt = 0, earlyCnt = 0, absentCnt = 0;
 
       const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun..6=Sat
       const startOffset = (firstDay === 0 ? 6 : firstDay - 1); // Monday-first
@@ -2441,24 +2580,35 @@
       }
       for (let day = 1; day <= daysInMonth; day++) {
         const dStr = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+        const dow = new Date(calYear, calMonth, day).getDay(); // 0=Sunday
         const rec = attMap[dStr];
-        let cellCls = 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700';
+        // Effective status: explicit record or default (Mon-Sat = present, Sun = off)
+        const effStatus = rec ? rec.status : (dow === 0 ? 'off' : 'present');
+
+        let cellCls = 'bg-slate-100/70 hover:bg-slate-200 border-slate-200 text-slate-400';
         let dotHtml = '';
-        if (rec) {
-          if (rec.status === 'present') {
-            cellCls = 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-900 font-bold';
-            dotHtml = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>`;
-          } else if (rec.status === 'late') {
-            cellCls = 'bg-amber-100 hover:bg-amber-200 border-amber-400 text-amber-900 font-bold';
-            dotHtml = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>`;
-          } else if (rec.status === 'absent') {
-            cellCls = 'bg-rose-100 hover:bg-rose-200 border-rose-400 text-rose-900 font-bold';
-            dotHtml = `<span class="w-2 h-2 rounded-full bg-rose-500"></span>`;
-          }
+
+        if (effStatus === 'present') {
+          presentCnt++;
+          cellCls = 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-900 font-bold';
+          dotHtml = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span>`;
+        } else if (effStatus === 'late') {
+          lateCnt++;
+          cellCls = 'bg-amber-100 hover:bg-amber-200 border-amber-400 text-amber-900 font-bold';
+          dotHtml = `<span class="w-2 h-2 rounded-full bg-amber-500"></span>`;
+        } else if (effStatus === 'early') {
+          earlyCnt++;
+          cellCls = 'bg-sky-100 hover:bg-sky-200 border-sky-400 text-sky-900 font-bold';
+          dotHtml = `<span class="w-2 h-2 rounded-full bg-sky-500"></span>`;
+        } else if (effStatus === 'absent') {
+          absentCnt++;
+          cellCls = 'bg-rose-100 hover:bg-rose-200 border-rose-400 text-rose-900 font-bold';
+          dotHtml = `<span class="w-2 h-2 rounded-full bg-rose-500"></span>`;
         }
+
         const isTodayRing = dStr === todayStr ? 'ring-2 ring-amber-500' : '';
         calCellsHtml += `
-          <button type="button" onclick="openAttendanceModal('${dStr}')" title="${rec && rec.note ? rec.note : dStr}" class="h-11 rounded-lg border ${cellCls} ${isTodayRing} flex flex-col items-center justify-center gap-0.5 text-xs transition-all">
+          <button type="button" onclick="openAttendanceModal('${dStr}')" title="${rec && rec.note ? rec.note : (dow === 0 ? 'კვირა (დასვენება)' : dStr)}" class="h-11 rounded-lg border ${cellCls} ${isTodayRing} flex flex-col items-center justify-center gap-0.5 text-xs transition-all">
             <span>${day}</span>
             ${dotHtml}
           </button>
@@ -2592,10 +2742,11 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 text-[11px] font-bold">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 იმუშავა: ${presentCnt} დღე</span>
-            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300">🟡 დააგვიანა: ${lateCnt} დღე</span>
-            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-300">🔴 არ უმუშავია: ${absentCnt} დღე</span>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">🟢 იმუშავა: ${presentCnt}</span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300">🟡 დააგვიანა: ${lateCnt}</span>
+            <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-300">🔵 ადრე წავიდა: ${earlyCnt}</span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-300">🔴 არ უმუშავია: ${absentCnt}</span>
           </div>
 
           <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400">
@@ -2604,9 +2755,113 @@
           <div class="grid grid-cols-7 gap-1">
             ${calCellsHtml}
           </div>
-          <p class="text-[10px] text-slate-400">დააჭირეთ ნებისმიერ რიცხვს სტატუსის (დაგვიანება / გაცდენა / მუშაობა) მოსანიშნად.</p>
+          <p class="text-[10px] text-slate-400">ორშაბათი–შაბათი ავტომატურად მწვანეა (იმუშავა). დააჭირეთ დღეს მხოლოდ დაგვიანების, ადრე წასვლის ან გაცდენის მოსანიშნად.</p>
         </div>
       `;
+    }
+
+    // ==========================================
+    // OTHER / OVERHEAD EXPENSES
+    // ==========================================
+    function setOtherExpensePreset(cat) {
+      document.getElementById('otherExpCategoryInput').value = cat;
+      document.getElementById('otherExpAmountInput').focus();
+    }
+
+    function addOtherExpense(e) {
+      e.preventDefault();
+      const category = document.getElementById('otherExpCategoryInput').value.trim();
+      const amount = Number(document.getElementById('otherExpAmountInput').value) || 0;
+      const date = document.getElementById('otherExpDateInput').value || new Date().toISOString().split('T')[0];
+      const note = document.getElementById('otherExpNoteInput').value.trim();
+
+      if (!category || amount <= 0) return;
+
+      otherExpenses.unshift({
+        id: Date.now(),
+        category,
+        amount,
+        date,
+        note
+      });
+
+      document.getElementById('otherExpCategoryInput').value = '';
+      document.getElementById('otherExpAmountInput').value = '';
+      document.getElementById('otherExpNoteInput').value = '';
+
+      saveAllToStorage();
+      renderAll();
+    }
+
+    function deleteOtherExpense(id) {
+      otherExpenses = otherExpenses.filter(x => x.id !== id);
+      saveAllToStorage();
+      renderAll();
+    }
+
+    function renderOtherExpenses() {
+      const tbody = document.getElementById('otherExpTableBody');
+      const breakdownEl = document.getElementById('otherExpBreakdown');
+      const filteredEl = document.getElementById('otherExpFilteredTotal');
+      const allTimeEl = document.getElementById('otherExpAllTimeTotal');
+      const topCatEl = document.getElementById('otherExpTopCategory');
+      if (!tbody || !breakdownEl) return;
+
+      const monthFilter = document.getElementById('otherExpMonthFilter') ? document.getElementById('otherExpMonthFilter').value : '';
+      const filtered = monthFilter ? otherExpenses.filter(e => (e.date || '').startsWith(monthFilter)) : otherExpenses;
+
+      const filteredSum = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const allTimeSum = otherExpenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      filteredEl.textContent = filteredSum.toLocaleString() + ' ₾';
+      allTimeEl.textContent = allTimeSum.toLocaleString() + ' ₾';
+
+      // Category breakdown
+      const catMap = {};
+      filtered.forEach(e => {
+        const c = e.category || 'სხვა';
+        catMap[c] = (catMap[c] || 0) + (Number(e.amount) || 0);
+      });
+      const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      topCatEl.textContent = sortedCats.length > 0 ? `${sortedCats[0][0]} (${sortedCats[0][1].toLocaleString()} ₾)` : '-';
+
+      if (sortedCats.length === 0) {
+        breakdownEl.innerHTML = `<div class="text-slate-400 text-center py-2">მონაცემები არ არის</div>`;
+      } else {
+        breakdownEl.innerHTML = sortedCats.map(([cat, sum]) => {
+          const pct = filteredSum > 0 ? Math.round((sum / filteredSum) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold text-slate-700">
+                <span>${cat}</span>
+                <span>${sum.toLocaleString()} ₾ (${pct}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5">
+                <div class="bg-orange-500 h-1.5 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-slate-400">ხარჯები ჯერ არ არის დამატებული</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-2.5 py-2 whitespace-nowrap text-[11px]">${e.date || '-'}</td>
+          <td class="px-2.5 py-2 font-bold text-slate-800">${e.category}</td>
+          <td class="px-2.5 py-2 text-slate-500">${e.note || '-'}</td>
+          <td class="px-2.5 py-2 font-bold text-orange-600 whitespace-nowrap">${Number(e.amount || 0).toLocaleString()} ₾</td>
+          <td class="px-2.5 py-2 text-right">
+            <button onclick="deleteOtherExpense(${e.id})" class="p-1 text-slate-400 hover:text-rose-600 rounded">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
     }
 
     // PWA Install & Service Worker
